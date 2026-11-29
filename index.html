@@ -160,6 +160,27 @@ select.inp { padding: 6px 10px; max-width: 100%; }
 .btn:disabled { opacity: .6; cursor: progress; }
 .export .msg { flex-basis: 100%; font-size: 13px; color: var(--ink-2); margin: 0; }
 .export textarea { flex-basis: 100%; height: 120px; font: 12px/1.4 ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px; }
+.pro { border: 2px dashed var(--gold); border-radius: var(--r); padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+.pro-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pro-head h2 { font-size: 15px; }
+.pro-badge { background: var(--gold); color: var(--ink); font: 800 11px var(--f-display); letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; }
+.pro-login { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.pro ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pro li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 13.5px; }
+.pro li svg { width: 16px; height: 16px; color: var(--gold); margin-top: 2px; }
+.pro li b { display: block; font-size: 14px; }
+.reco, .compare { border: 2px solid var(--gold); border-radius: var(--r); padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+.reco ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.reco-item { border: 0; background: transparent; padding: 0; text-align: left; display: flex; flex-direction: column; color: inherit; }
+.reco-item b { font: 700 14.5px var(--f-display); color: var(--terra); }
+.reco-item span { font-size: 13px; color: var(--ink-2); }
+.reco ol ul { margin: 4px 0 0; padding-left: 16px; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+.cmp-wrap { overflow-x: auto; }
+.cmp { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.cmp th, .cmp td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+.cmp tr:first-child th { font-family: var(--f-display); font-size: 13.5px; min-width: 150px; }
+.cmp th:first-child { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.cmp .x { border: 0; background: transparent; color: var(--ink-2); margin-left: 6px; }
 .more { align-self: center; border: 2px solid var(--ink); background: transparent; border-radius: 999px; padding: 8px 20px; font-weight: 600; }
 .note { background: var(--gold-soft); border-radius: var(--r); padding: 12px 14px; font-size: 13.5px; }
 .note p { margin: 0; }
@@ -202,7 +223,7 @@ footer p { margin: 0; }
     <p><b>Bukan situs resmi BKN.</b> Data disalin dari <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a> pada waktu yang tertulis di atas. Formasi instansi lain masih menyusul, jadi selalu cek lagi di SSCASN sebelum mendaftar.</p>
     <p><b>Rasio kursi per prodi</b> = kuota ÷ jumlah prodi yang boleh daftar. Ini rumus bantu buatan @asn.motion, bukan aturan resmi dan bukan jaminan lolos. Jumlah pelamar asli tidak ada di data.</p>
     <p>Nilai ambang batas SKD dan aturan peserta SKB: KepmenPANRB No. 674 Tahun 2026.</p>
-    <p>Prototipe v0.3 · @asn.motion</p>
+    <p>v0.4 (versi gratis) · @asn.motion</p>
   </footer>
 </div>
 
@@ -236,13 +257,16 @@ footer p { margin: 0; }
     { k: "cumlaude", q: "Lulusan cum laude + akreditasi A/Unggul", d: "khusus formasi Lulusan Terbaik", re: /cum laude/i },
   ];
   const PAGE = 30;
+  // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
+  const PRO_API = "";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
+  let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
   let D, rows, prodiCount, prodiOrder, slugToProdi, gajiSorted, jdBest;
   const saved = store.get("cf-ready") || {};
   const st = { prodi: null, peng: "all", jf: new Set(["UMUM"]), age: saved.age || "", lok: "", inst: null, onlyNew: false,
-    sort: "rasio", show: PAGE, open: new Set(), ready: saved.ready || {}, showStruck: false };
+    sort: "rasio", show: PAGE, open: new Set(), ready: saved.ready || {}, showStruck: false, saved: store.get("cf-saved") || [], saveMsg: "" };
   const persist = () => store.set("cf-ready", { age: st.age, ready: st.ready });
 
   // Di web: ambil data-formasi.json. Kalau dibuka langsung dari folder (file://), browser melarang fetch,
@@ -291,6 +315,7 @@ footer p { margin: 0; }
     const fromHash = slugToProdi[location.hash.slice(1)];
     pick(fromHash ?? slugToProdi["s-1-hukum"] ?? prodiOrder[0], fromHash === undefined);
     addEventListener("hashchange", () => { const p = slugToProdi[location.hash.slice(1)]; if (p !== undefined && p !== st.prodi) pick(p, false); });
+    bootPro();
   }
 
   // ---------- pencarian prodi ----------
@@ -350,12 +375,7 @@ footer p { margin: 0; }
       (skipInst || st.inst === null || r.inst === st.inst));
   }
   // cek kesiapan: mencoret, dengan alasan
-  function strikeReasons(r) {
-    const out = [], age = parseInt(st.age, 10);
-    if (age && r.umin != null && (age < r.umin || age > r.umax)) out.push(`usia ${r.umin}–${r.umax}`);
-    r.need.forEach(k => { if (st.ready[k] === "no") out.push(READY.find(c => c.k === k).q.toLowerCase()); });
-    return out;
-  }
+  function strikeReasons(r) { return P ? P.strike(r) : []; }
   const extraCount = r => r.sy.filter(s => s[1]).length + (r.str ? 1 : 0);
   function sortList(list) {
     const by = {
@@ -396,17 +416,7 @@ footer p { margin: 0; }
       ${st.example ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
       ${newsBox(newHere)}
 
-      <details class="panel" id="pReady" ${st.readyOpen !== false ? "open" : ""}>
-        <summary><h2>Cek kesiapanku</h2><span class="tog">${answered}/${questions.length + 1} dijawab</span></summary>
-        <p class="hint">Jawab jujur. Kalau kamu jawab "Belum", formasi yang mewajibkan syarat itu dicoret dan dipindah ke bawah. Jawabanmu hanya tersimpan di HP-mu.</p>
-        <div class="ready">
-          <div class="rq"><span class="q">Usiamu saat melamar<small>batas usia tiap formasi berbeda</small></span>
-            <span class="a"><input class="inp age" id="age" type="number" inputmode="numeric" min="17" max="60" placeholder="—" value="${esc(st.age)}" aria-label="Usia saat melamar"> <span class="hint" style="align-self:center">tahun</span></span></div>
-          ${questions.map(c => `<div class="rq"><span class="q">${esc(c.q)}<small>${esc(c.d)} · wajib di ${fmt(needCount[c.k])} formasi</small></span>
-            <span class="a"><button class="chip yes" data-rk="${c.k}" data-rv="yes" aria-pressed="${st.ready[c.k] === "yes"}">Sudah</button><button class="chip no" data-rk="${c.k}" data-rv="no" aria-pressed="${st.ready[c.k] === "no"}">Belum</button></span></div>`).join("")}
-          ${questions.length ? "" : `<p class="hint">Formasi untuk jurusan ini tidak punya syarat tambahan berat (seperti TOEFL atau STR).</p>`}
-        </div>
-      </details>
+      ${P ? P.readyPanel({ questions, needCount, answered }) : proTeaser()}
 
       <details class="panel" ${st.filterOpen ? "open" : ""} id="pFilter">
         <summary><h2>Saring & urutkan</h2><span class="tog">${st.lok || st.peng !== "all" || st.jf.size !== 1 || !st.jf.has("UMUM") ? "aktif" : "atur"}</span></summary>
@@ -433,12 +443,10 @@ footer p { margin: 0; }
           ${instRows.map(([i, v]) => `<button class="ibar" data-inst="${i}" aria-pressed="${st.inst === +i}">
             <span class="nm">${esc(D.inst[i])}</span><span class="ct num">${fmt(v.q)} kursi · ${fmt(v.f)} formasi</span>
             <span class="track"><i style="width:${(v.q / maxQ * 100).toFixed(1)}%"></i></span></button>`).join("")}</div>` : ""}
-        <div class="export">
-          <button class="btn primary" id="xlsx" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>Unduh Excel</button>
-          <button class="btn ghost" id="copy" type="button">Salin tabel</button>
-          <p class="msg" id="xmsg">Berisi ${fmt(ok.length + struck.length)} formasi sesuai saringanmu${struck.length ? `, termasuk ${fmt(struck.length)} yang dicoret beserta alasannya` : ""}.</p>
-        </div>
+        ${P ? P.exportBox(ok, struck) : ""}
       </section>
+
+      ${P ? P.recoBox(ok) + P.compareBox() : ""}
 
       <section class="list-wrap" aria-label="Peringkat formasi" style="display:flex;flex-direction:column;gap:10px">
         <div class="list-head"><h2>Peringkat formasi${st.inst !== null ? ` · ${esc(D.inst[st.inst])}` : ""}${st.onlyNew ? " · baru" : ""}</h2>
@@ -452,6 +460,62 @@ footer p { margin: 0; }
       ${guruNote()}`;
     bind();
     if (focusId && $("#" + focusId)) { const el = $("#" + focusId); el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} }
+  }
+
+
+  // ---------- masuk Formasi Pro ----------
+  function deviceId() {
+    let d = store.get("cf-dev");
+    if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set("cf-dev", d); }
+    return d;
+  }
+  function activatePro() {
+    P = window.ProExt({ D, rows, st, $, $$, esc, fmt, ratioFmt, juta, slug, READY, JF_LABEL, store, render, persist, PAGE });
+    render();
+  }
+  function loadPro(tok) {
+    return new Promise((ok, fail) => {
+      const s = document.createElement("script");
+      s.src = PRO_API + "/pro.js?t=" + encodeURIComponent(tok);
+      s.onload = () => window.ProExt ? (activatePro(), ok()) : fail(new Error("Fitur Pro gagal dimuat. Coba muat ulang halaman."));
+      s.onerror = () => { store.set("cf-tok", null); fail(new Error("Sesi Pro berakhir. Masuk lagi ya.")); };
+      document.head.appendChild(s);
+    });
+  }
+  function bootPro() {
+    if (window.ProExt) { activatePro(); return; }               // versi uji lokal (pro.js disisipkan)
+    const tok = store.get("cf-tok");
+    if (tok && PRO_API) loadPro(tok).catch(() => render());
+  }
+  async function proLogin() {
+    const id = ($("#proId").value || "").trim(), msg = $("#proMsg"), btn = $("#proGo");
+    if (!id) { msg.textContent = "Isi email yang kamu pakai saat membeli, atau kode aksesmu."; return; }
+    if (!PRO_API) { msg.textContent = "Formasi Pro belum dibuka. Pantau info di @asn.motion."; return; }
+    btn.disabled = true; msg.textContent = "Memeriksa...";
+    try {
+      const r = await fetch(PRO_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Gagal masuk. Coba lagi sebentar.");
+      store.set("cf-tok", j.token);
+      await loadPro(j.token);
+    } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+  }
+
+  function proTeaser() {
+    const f = [
+      ["Cek kesiapanku", "Formasi yang belum bisa kamu lamar (usia, TOEFL, STR, dll.) dicoret otomatis, lengkap dengan alasannya"],
+      ["3 formasi terbaik untukmu", "Rekomendasi dari jurusan, usia, syarat yang kamu punya, dan lokasi yang kamu mau"],
+      ["Radar minat", "Lihat berapa pengguna lain yang juga melirik formasi yang sama, biar nggak ikut berdesakan"],
+      ["Kabar formasi baru", "Dikabari saat ada formasi baru untuk jurusanmu"],
+      ["Simpan & bandingkan", "Bandingkan 3 formasi berdampingan, lalu unduh Rencana Formasi-ku (Excel)"],
+    ];
+    return `<section class="pro" aria-label="Formasi Pro">
+      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="hint">segera hadir, khusus follower @asn.motion</span></div>
+      <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul>
+      <div class="pro-login"><label class="lbl" for="proId">Sudah punya akses Pro?</label>
+        <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" placeholder="email saat membeli / kode akses"><button class="btn primary" id="proGo" type="button">Masuk Pro</button></div>
+        <p class="hint" id="proMsg">Follow @asn.motion supaya kamu tahu saat Formasi Pro dibuka.</p></div>
+    </section>`;
   }
 
   function newsBox(newHere) {
@@ -474,6 +538,7 @@ footer p { margin: 0; }
       r.umax != null && r.umax < 35 ? `<span class="b warn">Usia ${r.umin}–${r.umax}</span>` : "",
       needLabels.length ? `<span class="b warn">Wajib: ${needLabels.join(", ")}</span>` : "",
       r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "",
+      P && P.isSaved(r) ? `<span class="b gold">★ Disimpan</span>` : "",
     ].join("");
     const open = st.open.has(r.id), struck = r.why.length > 0;
     return `<article class="item${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
@@ -533,6 +598,7 @@ footer p { margin: 0; }
       <div class="box">${r.ratio == null
         ? `Formasi ini terbuka untuk semua jurusan di jenjangmu, jadi rasionya tidak bisa dihitung. Pesaingnya bisa sangat banyak.`
         : `<span>Rasio = ${fmt(r.q)} kursi ÷ ${r.n} prodi = <b>${ratioFmt(r.ratio)}</b>. Makin besar, makin banyak kursi untuk tiap jurusan yang boleh daftar. Ini perkiraan kasar karena jumlah pelamar asli tidak ada di data.</span>`}</div>
+      ${P ? P.saveBtn(r) : ""}
       <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">Cek langsung di SSCASN ↗</a>
     </div>`;
   }
@@ -550,132 +616,17 @@ footer p { margin: 0; }
     $$("[data-jf]").forEach(b => b.onclick = () => { const k = b.dataset.jf; st.jf.has(k) ? st.jf.delete(k) : st.jf.add(k); reset(); render(); });
     $$("[data-inst]").forEach(b => b.onclick = () => { const i = +b.dataset.inst; st.inst = st.inst === i ? null : i; st.show = PAGE; render(); });
     $$("[data-open]").forEach(b => b.onclick = () => { const id = +b.dataset.open; st.open.has(id) ? st.open.delete(id) : st.open.add(id); render(); });
-    $$("[data-rk]").forEach(b => b.onclick = () => { const k = b.dataset.rk, v = b.dataset.rv; st.ready[k] = st.ready[k] === v ? undefined : v; st.show = PAGE; persist(); render(); });
-    $("#pReady").ontoggle = e => { st.readyOpen = e.target.open; };
     $("#pFilter").ontoggle = e => { st.filterOpen = e.target.open; };
-    $("#age").oninput = e => { st.age = e.target.value; st.show = PAGE; persist(); clearTimeout(typing); typing = setTimeout(render, 400); };
     $("#lok").oninput = e => { st.lok = e.target.value; reset(); clearTimeout(typing); typing = setTimeout(render, 300); };
     $("#sort").onchange = e => { st.sort = e.target.value; st.show = PAGE; render(); };
     $("#more") && ($("#more").onclick = () => { st.show += PAGE; render(); });
     $("#unInst") && ($("#unInst").onclick = () => { st.inst = null; render(); });
     $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
-    $("#xlsx").onclick = exportXlsx;
-    $("#copy").onclick = copyTable;
+    $("#proGo") && ($("#proGo").onclick = proLogin);
+    P && P.bind();
   }
 
-  // ---------- ekspor ----------
-  const filterText = () => [
-    `Jenis: ${{ all: "CPNS + PPPK", cpns: "CPNS", pppk: "PPPK" }[st.peng]}`,
-    `Formasi: ${[...st.jf].map(k => JF_LABEL[k]).join(", ") || "semua"}`,
-    st.lok ? `Lokasi mengandung "${st.lok}"` : "",
-    st.inst !== null ? `Instansi: ${D.inst[st.inst]}` : "",
-    st.onlyNew ? "Hanya formasi baru" : "",
-  ].filter(Boolean).join(" · ");
-  const readyText = () => [
-    st.age ? `Usia ${st.age} tahun` : "",
-    ...READY.filter(c => st.ready[c.k]).map(c => `${c.q}: ${st.ready[c.k] === "yes" ? "sudah" : "belum"}`),
-  ].filter(Boolean).join(" · ") || "Belum diisi";
-
-  function exportRows() {
-    const { ok, struck } = st.last;
-    return [...ok.map((r, k) => [k + 1, r]), ...struck.map(r => ["", r])].map(([rank, r]) => ({
-      "Peringkat": rank,
-      "Status": r.why.length ? "Dicoret" : "Bisa dilamar",
-      "Alasan dicoret": r.why.join(", "),
-      "Jabatan": r.jab,
-      "Instansi": D.inst[r.inst],
-      "Unit / lokasi": r.lok.split(" | ").join(" > "),
-      "Seleksi": r.ev,
-      "CPNS/PPPK": r.peng,
-      "Jenis formasi": JF_LABEL[r.jf] || r.jf,
-      "Kuota": r.q,
-      "Jumlah prodi": r.n,
-      "Rasio kursi per prodi": r.ratio == null ? "semua jurusan" : Math.round(r.ratio * 100) / 100,
-      "Usia min": r.umin ?? "",
-      "Usia maks": r.umax ?? "",
-      "Penghasilan min (Rp)": r.gmin ?? "",
-      "Penghasilan maks (Rp)": r.gmax ?? "",
-      "Syarat wajib tambahan": [r.str ? "STR aktif" : "", ...r.sy.filter(s => s[1]).map(s => s[0])].filter(Boolean).join(" | "),
-      "Syarat tidak wajib": r.sy.filter(s => !s[1]).map(s => s[0]).join(" | "),
-      "Deskripsi tugas": r.jd,
-      "Prodi yang boleh daftar": r.ps.map(p => D.prodi[p]).join(" | "),
-      "Baru / berubah": r.isNew ? "Baru" : r.qOld >= 0 ? `Kuota ${r.qOld} -> ${r.q}` : "",
-    }));
-  }
-
-  let xlsxLib;
-  const loadXlsx = () => xlsxLib || (xlsxLib = new Promise((ok, fail) => {
-    if (window.XLSX) return ok(window.XLSX);
-    const s = document.createElement("script");
-    s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-    s.onload = () => ok(window.XLSX);
-    s.onerror = () => { xlsxLib = null; fail(new Error("Pembuat Excel gagal dimuat. Cek koneksi internet, lalu coba lagi.")); };
-    document.head.appendChild(s);
-  }));
-
-  async function exportXlsx() {
-    const btn = $("#xlsx"), msg = $("#xmsg");
-    btn.disabled = true;
-    try {
-      const X = await loadXlsx();
-      const data = exportRows(), { ok } = st.last, prodi = D.prodi[st.prodi];
-      const byInst = {};
-      ok.forEach(r => { const n = D.inst[r.inst]; (byInst[n] ??= [0, 0]); byInst[n][0]++; byInst[n][1] += r.q; });
-      const ring = [
-        ["Ringkasan Formasi CPNS 2026 · @asn.motion"], [],
-        ["Jurusan", prodi], ["Data SSCASN per", D.meta.diambil], ["Saringan", filterText()], ["Cek kesiapan", readyText()], [],
-        ["Formasi bisa dilamar", ok.length], ["Kursi", ok.reduce((s, r) => s + r.q, 0)], ["Instansi", Object.keys(byInst).length],
-        ["Formasi dicoret", st.last.struck.length], [],
-        ["Instansi", "Formasi", "Kursi"],
-        ...Object.entries(byInst).sort((a, b) => b[1][1] - a[1][1]).map(([n, v]) => [n, v[0], v[1]]), [],
-        ["5 teratas (rasio kursi per prodi)"],
-        ...ok.slice(0, 5).map((r, k) => [`#${k + 1} ${r.jab}`, D.inst[r.inst], r.ratio == null ? "semua jurusan" : Math.round(r.ratio * 100) / 100]),
-      ];
-      const catatan = [
-        ["Catatan"],
-        ["Bukan dokumen resmi BKN. Data disalin dari sscasn.bkn.go.id/daftar-formasi pada " + D.meta.diambil + "."],
-        ["Formasi instansi lain masih menyusul. Selalu cek ulang di SSCASN sebelum mendaftar."],
-        ["Rasio kursi per prodi = kuota / jumlah prodi yang boleh daftar. Rumus bantu @asn.motion, bukan aturan resmi dan bukan jaminan lolos."],
-        ["Penghasilan diisi instansi di SSCASN dan tidak dirinci (gaji pokok, tunjangan). Cek pengumuman resmi instansi."],
-        ["Kolom 'Dicoret' berdasarkan jawaban cek kesiapanmu di web saat file ini dibuat."],
-      ];
-      const wb = X.utils.book_new();
-      const s1 = X.utils.aoa_to_sheet(ring); s1["!cols"] = [{ wch: 44 }, { wch: 40 }, { wch: 12 }];
-      const s2 = X.utils.json_to_sheet(data);
-      s2["!cols"] = [8, 13, 26, 38, 30, 50, 28, 11, 16, 8, 8, 12, 8, 8, 14, 14, 50, 40, 60, 60, 16].map(w => ({ wch: w }));
-      s2["!autofilter"] = { ref: s2["!ref"] };
-      const s3 = X.utils.aoa_to_sheet(catatan); s3["!cols"] = [{ wch: 120 }];
-      X.utils.book_append_sheet(wb, s1, "Ringkasan");
-      X.utils.book_append_sheet(wb, s2, "Formasi");
-      X.utils.book_append_sheet(wb, s3, "Catatan");
-      wb.Props = { Title: `Formasi ${prodi}`, Author: "@asn.motion", Company: "@asn.motion" };
-      const tgl = D.meta.diambil.split(",")[0].replace(/\s+/g, "");
-      X.writeFile(wb, `Formasi-${slug(prodi)}-asn.motion-${tgl}.xlsx`);
-      msg.textContent = "File Excel dibuat. Kalau tidak ada yang terunduh, browser ini memblokir unduhan. Pakai tombol Salin tabel.";
-    } catch (e) {
-      msg.textContent = e.message;
-    } finally { btn.disabled = false; }
-  }
-
-  function copyTable() {
-    const data = exportRows();
-    const cols = ["Peringkat", "Status", "Alasan dicoret", "Jabatan", "Instansi", "Unit / lokasi", "CPNS/PPPK", "Jenis formasi", "Kuota", "Jumlah prodi", "Rasio kursi per prodi", "Usia min", "Usia maks", "Penghasilan min (Rp)", "Penghasilan maks (Rp)", "Syarat wajib tambahan"];
-    const cell = v => String(v ?? "").replace(/[\t\n\r]+/g, " ").replace(/^(\d+)\.(\d+)$/, "$1,$2");
-    const tsv = [cols.join("\t"), ...data.map(r => cols.map(c => cell(r[c])).join("\t"))].join("\n");
-    const msg = $("#xmsg");
-    const fallback = () => {
-      let ta = $("#xtsv");
-      if (!ta) { ta = document.createElement("textarea"); ta.id = "xtsv"; ta.readOnly = true; $(".export").appendChild(ta); }
-      ta.value = tsv; ta.focus(); ta.select();
-      msg.textContent = "Tabel sudah dipilih di kotak bawah. Tekan Ctrl+C (atau tahan lalu Salin di HP), lalu tempel di Excel / Google Sheets.";
-    };
-    try {
-      navigator.clipboard.writeText(tsv).then(
-        () => { msg.textContent = `${fmt(data.length)} baris tersalin. Buka Excel atau Google Sheets, lalu tempel (Ctrl+V).`; },
-        fallback);
-    } catch { fallback(); }
-  }
 })();
 </script>
 
