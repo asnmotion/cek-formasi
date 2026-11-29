@@ -130,6 +130,7 @@ select.inp { padding: 6px 10px; max-width: 100%; }
 .b.warn { background: var(--warn-soft); color: var(--warn); }
 .b.ok { background: var(--ok-soft); color: var(--ok); }
 .b.gold { background: var(--gold-soft); color: var(--ink); }
+.b.radar { background: var(--info-soft); color: var(--info); }
 .b.new { background: var(--terra); color: var(--terra-ink); }
 .score { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .score b { font: 800 20px var(--f-display); color: var(--terra); }
@@ -258,7 +259,7 @@ footer p { margin: 0; }
   ];
   const PAGE = 30;
   // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
-  const PRO_API = "";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
+  const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -470,7 +471,8 @@ footer p { margin: 0; }
     return d;
   }
   function activatePro() {
-    P = window.ProExt({ D, rows, st, $, $$, esc, fmt, ratioFmt, juta, slug, READY, JF_LABEL, store, render, persist, PAGE });
+    P = window.ProExt({ D, rows, st, $, $$, esc, fmt, ratioFmt, juta, slug, READY, JF_LABEL, store, render, persist, PAGE,
+      api: PRO_API, token: () => store.get("cf-tok") });
     render();
   }
   function loadPro(tok) {
@@ -539,6 +541,7 @@ footer p { margin: 0; }
       needLabels.length ? `<span class="b warn">Wajib: ${needLabels.join(", ")}</span>` : "",
       r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "",
       P && P.isSaved(r) ? `<span class="b gold">★ Disimpan</span>` : "",
+      P && P.radarBadge ? P.radarBadge(r) : "",
     ].join("");
     const open = st.open.has(r.id), struck = r.why.length > 0;
     return `<article class="item${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
