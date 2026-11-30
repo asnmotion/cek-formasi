@@ -167,6 +167,8 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .pl.um { background: var(--info-soft); color: var(--info); }
 .pl.kh { background: var(--gold-soft); color: var(--ink); }
 .pl.gj { background: var(--ok-soft); color: var(--ok); }
+.pl.tj { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.pl.tj.tj-F { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
 .pc { display: flex; flex-direction: column; gap: 4px; }
 .pc .lbl { font-size: 11.5px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -519,7 +521,7 @@ footer p { margin: 0; }
   let D, rows, prodiCount, prodiOrder, slugToProdi, gajiSorted, jdBest, instTotal, instByName;
   const saved = store.get("cf-ready") || {};
   // mode: "jurusan" (cari per jurusan, seperti sebelumnya) atau "jelajah" (semua formasi per instansi, tanpa jurusan). jq = kata cari jabatan/unit di mode jelajah.
-  const st = { mode: "jurusan", jq: "", prodi: null, peng: "all", jf: new Set(["UMUM"]), age: saved.age || "", lok: "", inst: null, onlyNew: false,
+  const st = { mode: "jurusan", tj: "all", jq: "", prodi: null, peng: "all", jf: new Set(["UMUM"]), age: saved.age || "", lok: "", inst: null, onlyNew: false,
     sort: "rasio", show: PAGE, open: new Set(), ready: saved.ready || {}, showStruck: false, saved: store.get("cf-saved") || [], saveMsg: "" };
   const persist = () => store.set("cf-ready", { age: st.age, ready: st.ready });
 
@@ -547,7 +549,7 @@ footer p { margin: 0; }
       const row = { id, inst: r[C.inst], peng: D.peng[r[C.peng]], jf: D.jf[r[C.jf]], jab: D.jab[r[C.jab]], lok: D.lok[r[C.lok]],
         ps, n: ps.length, q: r[C.jumlah], umin: r[C.umin], umax: r[C.umax], gmin: r[C.gmin], gmax: r[C.gmax],
         jd: r[C.jd] >= 0 ? D.jd[r[C.jd]] : "", sy, str: r[C.str], ev: D.ev[r[C.ev]],
-        isNew: !!r[C.baru], qOld: r[C.qlama] ?? -1 };
+        isNew: !!r[C.baru], qOld: r[C.qlama] ?? -1, tj: C.tj != null ? (r[C.tj] || "") : "" };
       row.lokU = norm(row.lok);
       row.need = READY.filter(c => c.flag ? row.str : sy.some(s => s[1] && c.re.test(s[0]))).map(c => c.k);
       return row;
@@ -639,6 +641,7 @@ footer p { margin: 0; }
     return list.filter(r =>
       (st.peng === "all" || (st.peng === "cpns" ? r.peng === "CPNS" : r.peng !== "CPNS")) &&
       (st.jf.size === 0 || st.jf.has(r.jf)) &&
+      (st.tj === "all" || r.tj === st.tj) &&
       (!lok || r.lokU.includes(lok)) &&
       (!st.onlyNew || r.isNew || r.qOld >= 0) &&
       (!st.onlyWatch || !P || !P.isWatchNew || P.isWatchNew(r)) &&
@@ -674,6 +677,7 @@ footer p { margin: 0; }
     const instRows = Object.entries(byInst).sort((a, b) => b[1].q - a[1].q);
     const maxQ = Math.max(1, ...instRows.map(x => x[1].q));
     const jfAvail = new Set(all.map(r => r.jf));
+    const tjAvail = new Set(all.map(r => r.tj).filter(Boolean));
     const hasPPPK = all.some(r => r.peng !== "CPNS");
     const newHere = all.filter(r => r.isNew || r.qOld >= 0).length;
     // pertanyaan kesiapan: hanya yang relevan untuk jurusan ini
@@ -702,11 +706,13 @@ footer p { margin: 0; }
       ${P ? P.readyPanel({ questions, needCount, answered }) : ""}
 
       <details class="panel" ${st.filterOpen ? "open" : ""} id="pFilter">
-        <summary><h2>Saring & urutkan</h2><span class="tog">${st.lok || st.peng !== "all" || st.jf.size !== 1 || !st.jf.has("UMUM") ? "aktif" : "atur"}</span></summary>
+        <summary><h2>Saring & urutkan</h2><span class="tog">${st.lok || st.peng !== "all" || st.jf.size !== 1 || !st.jf.has("UMUM") || st.tj !== "all" ? "aktif" : "atur"}</span></summary>
         ${hasPPPK ? `<div class="frow"><span class="k">Jenis</span>
           ${[["all","Semua"],["cpns","CPNS"],["pppk","PPPK"]].map(([v,l]) => `<button class="chip" data-peng="${v}" aria-pressed="${st.peng===v}">${l}</button>`).join("")}</div>` : ""}
         <div class="frow"><span class="k">Formasi</span>
           ${Object.keys(JF_LABEL).filter(k => jfAvail.has(k)).map(k => `<button class="chip" data-jf="${esc(k)}" aria-pressed="${st.jf.has(k)}">${JF_LABEL[k]}</button>`).join("")}</div>
+        ${tjAvail.size > 1 ? `<div class="frow"><span class="k">Jabatan</span>
+          ${[["all","Semua"],["F","Fungsional"],["P","Pelaksana"]].map(([v,l]) => `<button class="chip" data-tj="${v}" aria-pressed="${st.tj===v}">${l}</button>`).join("")}</div>` : ""}
         <div class="frow"><label class="k" for="lok">Lokasi</label>
           <input class="inp lok" id="lok" type="search" placeholder="contoh: Sumatera, Papua, Jakarta" value="${esc(st.lok)}"></div>
         <div class="frow"><label class="k" for="sort">Urutkan</label>
@@ -847,6 +853,8 @@ footer p { margin: 0; }
   // ---------- potongan tampilan daftar (kartu HP & tabel layar lebar) ----------
   const isMine = (r, p) => st.mode !== "jelajah" && (p === st.prodi || (r.openAll && D.prodi[p].endsWith("SEMUA JURUSAN")));
   const prodiMineFirst = r => r.ps.slice().sort((a, b) => isMine(r, b) - isMine(r, a));
+  const TJ_LABEL = { F: "Fungsional", P: "Pelaksana" };
+  const tjPill = r => r.tj ? `<span class="pl tj tj-${r.tj}" title="Jenis jabatan">${TJ_LABEL[r.tj]}</span>` : "";
   const jfShort = r => r.jf === "UMUM" ? "Umum" : `Khusus · ${esc(JF_LABEL[r.jf] || r.jf)}`;
   const gajiTxt = r => r.gmax ? `Rp ${juta(r.gmin)}–${juta(r.gmax)} jt` : "";
   const ratioHtml = r => r.ratio == null
@@ -877,7 +885,7 @@ footer p { margin: 0; }
             <span class="c-inst"><span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
             <h3>${esc(r.jab)}</h3></span>
           <span class="score">${ratioHtml(r)}</span></span>
-        <span class="pills"><span class="pl kq num">${fmt(r.q)} kursi</span><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${gajiTxt(r) ? `<span class="pl gj num">${gajiTxt(r)}</span>` : ""}</span>
+        <span class="pills"><span class="pl kq num">${fmt(r.q)} kursi</span><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${gajiTxt(r) ? `<span class="pl gj num">${gajiTxt(r)}</span>` : ""}</span>
         ${r.n ? `<span class="pc"><span class="lbl">Prodi yang diterima (${fmt(r.n)})</span><span class="chips">${ps.slice(0, MAXC).map(p => `<span${isMine(r, p) ? ' class="me"' : ""}>${esc(D.prodi[p])}</span>`).join("")}${ps.length > MAXC ? `<span class="more">+${fmt(ps.length - MAXC)} lainnya</span>` : ""}</span></span>` : ""}
         <span class="lokl">${PIN}<span>${esc(r.lok.split(" | ").join(" › "))}</span></span>
         ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
@@ -904,7 +912,7 @@ footer p { margin: 0; }
           <span class="lok-in">${PIN}<span>${esc(lp[lp.length - 1])}</span></span>
           ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
           <span class="badges">${tagBadges(r)}</span></td>
-        <td class="c-kursi"><b class="kq num">${fmt(r.q)}</b><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${r.peng !== "CPNS" ? ` <span class="b pppk">${esc(r.peng)}</span>` : ""}</td>
+        <td class="c-kursi"><b class="kq num">${fmt(r.q)}</b><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${r.peng !== "CPNS" ? ` <span class="b pppk">${esc(r.peng)}</span>` : ""}</td>
         <td class="c-prodi">${prodiCell(r)}</td>
         <td class="c-rasio">${ratioHtml(r)}</td>
         <td class="c-lok">${esc(lp.join(" › "))}</td>
@@ -940,6 +948,7 @@ footer p { margin: 0; }
     if (jel && st.jq.trim()) c.push(["jq", `Cari: “${esc(st.jq.trim())}”`]);
     if (st.peng !== "all") c.push(["peng", `Jenis: ${st.peng === "cpns" ? "CPNS" : "PPPK"}`]);
     if (!(st.jf.size === 1 && st.jf.has("UMUM"))) c.push(["jf", `Formasi: ${st.jf.size ? [...st.jf].map(k => esc(JF_LABEL[k] || k)).join(", ") : "semua"}`]);
+    if (st.tj !== "all") c.push(["tj", `Jabatan: ${TJ_LABEL[st.tj]}`]);
     if (st.lok.trim()) c.push(["lok", `Lokasi: “${esc(st.lok.trim())}”`]);
     if (st.onlyNew) c.push(["new", "Hanya yang baru"]);
     if (!c.length) return "";
@@ -976,6 +985,9 @@ footer p { margin: 0; }
         <dt>Instansi</dt><dd>${esc(D.inst[r.inst])}</dd>
         <dt>Unit / lokasi</dt><dd>${esc(r.lok.split(" | ").join(" › "))}</dd>
         <dt>Seleksi</dt><dd>${esc(r.ev)} · ${esc(r.peng)} · ${esc(JF_LABEL[r.jf] || r.jf)}</dd>
+        ${r.tj ? `<dt>Jenis jabatan</dt><dd><b>${TJ_LABEL[r.tj]}</b> · <span class="hint">${r.tj === "F"
+          ? "jabatan keahlian/keterampilan tertentu, kariernya naik per jenjang (mis. Ahli Pertama, lalu Ahli Muda)"
+          : "menjalankan pekerjaan teknis atau administrasi di unit kerjanya, tidak berjenjang keahlian seperti jabatan fungsional"}</span></dd>` : ""}
         <dt>Kuota</dt><dd class="num">${fmt(r.q)} orang${r.qOld >= 0 ? ` (sebelumnya ${fmt(r.qOld)})` : ""}</dd>
         <dt>Batas usia</dt><dd>${r.umin != null ? `${r.umin}–${r.umax} tahun` : "Tidak tertulis"}</dd>
         ${r.str ? `<dt>STR</dt><dd>Wajib punya STR</dd>` : ""}
@@ -1035,6 +1047,7 @@ footer p { margin: 0; }
     // di mode Jelajah, instansi adalah pilihan utama, jadi tidak ikut terhapus saat saringan lain diubah
     const reset = () => { if (st.mode !== "jelajah") st.inst = null; st.show = PAGE; };
     $$("[data-peng]").forEach(b => b.onclick = () => { st.peng = b.dataset.peng; reset(); render(); });
+    $$("[data-tj]").forEach(b => b.onclick = () => { st.tj = b.dataset.tj; reset(); render(); });
     $$("[data-jf]").forEach(b => b.onclick = () => { const k = b.dataset.jf; st.jf.has(k) ? st.jf.delete(k) : st.jf.add(k); reset(); render(); });
     $$("[data-inst]").forEach(b => b.onclick = () => { const i = +b.dataset.inst; st.inst = st.inst === i ? null : i; st.show = PAGE; render(); });
     $$("[data-open]").forEach(b => b.onclick = () => toggleOpen(+b.dataset.open, !!b.closest(".reco")));
@@ -1059,6 +1072,7 @@ footer p { margin: 0; }
       if (all || k === "peng") st.peng = "all";
       if (all || k === "jf") st.jf = new Set(["UMUM"]);
       if (all || k === "lok") st.lok = "";
+      if (all || k === "tj") st.tj = "all";
       if (all || k === "new") st.onlyNew = false;
       st.show = PAGE; render();
     });
