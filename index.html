@@ -170,6 +170,10 @@ select.inp { padding: 6px 10px; max-width: 100%; }
 .pro li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 13.5px; }
 .pro li svg { width: 16px; height: 16px; color: var(--gold); margin-top: 2px; }
 .pro li b { display: block; font-size: 14px; }
+.watch { border: 2px solid var(--gold); border-radius: var(--r); padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
+.watch.has { background: var(--gold-soft); }
+.watch p { margin: 0; }
+.linkbtn { border: 0; background: transparent; color: var(--terra); font-weight: 600; padding: 0; text-decoration: underline; }
 .reco, .compare { border: 2px solid var(--gold); border-radius: var(--r); padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
 .reco ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
 .reco-item { border: 0; background: transparent; padding: 0; text-align: left; display: flex; flex-direction: column; color: inherit; }
@@ -349,7 +353,7 @@ footer p { margin: 0; }
   function closeSugg() { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); }
 
   function pick(p, isExample = false) {
-    Object.assign(st, { prodi: p, inst: null, show: PAGE, example: isExample, onlyNew: false, showStruck: false });
+    Object.assign(st, { prodi: p, inst: null, show: PAGE, example: isExample, onlyNew: false, onlyWatch: false, showStruck: false });
     st.open.clear();
     q.value = D.prodi[p]; $("#clear").hidden = false; closeSugg(); q.blur();
     const h = "#" + slug(D.prodi[p]);
@@ -373,6 +377,7 @@ footer p { margin: 0; }
       (st.jf.size === 0 || st.jf.has(r.jf)) &&
       (!lok || r.lokU.includes(lok)) &&
       (!st.onlyNew || r.isNew || r.qOld >= 0) &&
+      (!st.onlyWatch || !P || !P.isWatchNew || P.isWatchNew(r)) &&
       (skipInst || st.inst === null || r.inst === st.inst));
   }
   // cek kesiapan: mencoret, dengan alasan
@@ -416,6 +421,7 @@ footer p { margin: 0; }
     $("#app").innerHTML = `
       ${st.example ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
       ${newsBox(newHere)}
+      ${P && P.watchBox ? P.watchBox(all) : ""}
 
       ${P ? P.readyPanel({ questions, needCount, answered }) : proTeaser()}
 
