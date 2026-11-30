@@ -12,7 +12,8 @@ body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{ma
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: satu kolom sempit ala aplikasi HP. Pencarian, saringan + cek kesiapan, ringkasan, lalu peringkat yang bisa diketuk. */
+/* Layout: di HP satu kolom sempit ala aplikasi (pencarian, saringan, ringkasan, teaser Pro, lalu peringkat).
+   Mulai 900px dua kolom (kiri menempel: cari + ringkasan + saring + per instansi + Pro; kanan: peringkat). Mulai 1280px kartu peringkat 2 kolom. */
 /* Tema terang coklat muda (keputusan pemilik 30 Nov 2026): selalu terang, tidak ikut mode gelap HP. */
 :root {
   color-scheme: light;
@@ -35,7 +36,22 @@ body { background: var(--sand); color: var(--ink); font: 16px/1.55 var(--f-body)
 .wrap { max-width: 720px; margin: 0 auto; padding-block: 20px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: flex; flex-direction: column; gap: 18px; }
-#app { display: flex; flex-direction: column; gap: 18px; }
+/* Tata letak: di HP satu kolom (side lalu app). Di >= 900px jadi 2 kolom (lihat media query di bawah). */
+.layout { display: flex; flex-direction: column; gap: 18px; }
+.side, #side, #app { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+#side:empty { display: none; }
+/* Kelompok warna instansi (--gc = warna garis/teks, kontras >= 5:1 di atas --gs dan --card) */
+.g-hukum { --gc: #404a8f; --gs: #e1e4f4; }
+.g-uang { --gc: #17676a; --gs: #d3eae8; }
+.g-aman { --gc: #48525b; --gs: #e3e5e5; }
+.g-alam { --gc: #4d6a1c; --gs: #e3ecce; }
+.g-sosial { --gc: #933a63; --gs: #f4dce7; }
+.g-didik { --gc: #6a4588; --gs: #ebe0f2; }
+.g-lain { --gc: #6e5640; --gs: #efe3cc; }
+.ico { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--gs, var(--dune)); color: var(--gc, var(--ink-2)); }
+.ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ico.sm { width: 22px; height: 22px; vertical-align: -6px; margin-right: 6px; }
+.ico.sm svg { width: 14px; height: 14px; stroke-width: 2; }
 h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.2; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -110,23 +126,31 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .inst h3 { font-size: 15px; padding: 0 8px 4px; }
 .inst h3 .hint { font-weight: 400; font-family: var(--f-body); }
 .list-head h2 { font-size: 19px; }
-.ibar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; min-height: 44px; border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 10px; }
+.ibar { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; min-height: 44px; border: 0; background: transparent; text-align: left; padding: 8px 10px; border-radius: 10px; }
 .ibar:hover { background: var(--sand); }
 .ibar[aria-pressed="true"] { background: var(--gold-soft); box-shadow: inset 3px 0 0 var(--gold); }
-.ibar .nm { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ibar .nm { font-size: 14.5px; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .ibar .ct { font-size: 13px; color: var(--ink-2); }
-.ibar .track { grid-column: 1 / -1; height: 6px; background: var(--dune); border-radius: 3px; overflow: hidden; }
+.ibar .ico { grid-column: 1; grid-row: 1 / 3; }
+.ibar .track { grid-column: 2 / -1; height: 6px; background: var(--dune); border-radius: 3px; overflow: hidden; }
 .inst-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 2px;
   font-size: 14px; font-weight: 600; color: var(--terra); border-top: 1px dashed var(--line); }
 .inst-more > summary::-webkit-details-marker { display: none; }
 .inst-more[open] > summary .tg::after { content: " ▲"; } .inst-more:not([open]) > summary .tg::after { content: " ▼"; }
 .inst-more > div { display: flex; flex-direction: column; gap: 4px; }
-.ibar .track i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
+.ibar .track i { display: block; height: 100%; background: var(--gc, var(--gold)); border-radius: 3px; }
+.legend > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; min-height: 44px;
+  font-size: 14px; font-weight: 600; color: var(--terra); border-top: 1px dashed var(--line); }
+.legend > summary::-webkit-details-marker { display: none; }
+.legend[open] > summary .tg::after { content: " ▲"; } .legend:not([open]) > summary .tg::after { content: " ▼"; }
+.legend ul { list-style: none; margin: 0; padding: 2px 10px 8px; display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.legend li { display: flex; align-items: center; gap: 7px; font-size: 13.5px; line-height: 1.3; color: var(--ink); }
+.legend li i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gc); box-shadow: 0 0 0 3px var(--gs); }
 
 .list-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .list-head .hint { flex-basis: 100%; }
 .list { display: flex; flex-direction: column; gap: 10px; }
-.item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: inset 4px 0 0 var(--gc, transparent), var(--shadow); }
 .item.top { border: 2px solid var(--gold); }
 .item > button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 14px 12px; align-items: start; border-radius: var(--r); }
 .rank { font: 800 14px var(--f-display); color: var(--ink-2); background: var(--sand); border-radius: 10px; min-height: 30px; display: flex; align-items: center; justify-content: center; }
@@ -179,6 +203,11 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .pro-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pro-head h2 { font-size: 15px; }
 .pro-badge { background: var(--gold); color: var(--ink); font: 800 11px var(--f-display); letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; }
+.pro-feat > summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: 44px; margin: -6px 0;
+  font-size: 14px; font-weight: 600; color: var(--terra); }
+.pro-feat > summary::-webkit-details-marker { display: none; }
+.pro-feat[open] > summary .tg::after { content: " ▲"; } .pro-feat:not([open]) > summary .tg::after { content: " ▼"; }
+.pro-feat[open] > ul { margin-top: 10px; }
 .pro-login { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .pro ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .pro li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; font-size: 14px; color: var(--ink-2); }
@@ -214,6 +243,32 @@ footer p { margin: 0; }
   .frow > .k { min-width: 100%; }
   .rq { grid-template-columns: 1fr; }
 }
+/* ---------- Layar lebar. Di bawah 640px tidak ada yang berubah (tampilan HP tetap). ---------- */
+@media (min-width: 640px) {
+  .wrap { max-width: 860px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+}
+@media (min-width: 900px) {
+  .wrap { max-width: 1200px; padding-block: 28px 56px; gap: 22px; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: 1fr auto; column-gap: 28px; row-gap: 8px;
+    align-items: end; padding: 22px 26px 18px; }
+  .hero-top { grid-column: 1; grid-row: 1 / 3; }
+  .bubble { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
+  .stamp { grid-column: 2; grid-row: 2; }
+  .mail { width: 96px; }
+  /* 2 kolom: kiri = cari, ringkasan, saring, per instansi, Pro (menempel saat scroll); kanan = peringkat */
+  .layout { display: grid; grid-template-columns: minmax(330px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 4px 8px 16px 4px; margin: -4px -8px 0 -4px; }
+  .stat { padding: 10px; }
+  .stat b { font-size: 24px; }
+}
+@media (min-width: 1280px) {
+  .wrap { max-width: 1320px; }
+  .layout { grid-template-columns: 400px minmax(0, 1fr); gap: 28px; }
+  /* kartu peringkat 2 kolom; kartu yang dibuka detailnya memakai lebar penuh */
+  #app .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: row dense; }
+  #app .list > .item.open, #app .list > .empty-state { grid-column: 1 / -1; }
+}
 @media (prefers-reduced-motion: no-preference) { .item { transition: border-color .15s; } .item:hover { border-color: var(--gold); } }
 </style>
 
@@ -232,6 +287,8 @@ footer p { margin: 0; }
     <span class="stamp" id="stamp">Memuat data…</span>
   </header>
 
+  <div class="layout">
+  <aside class="side" aria-label="Cari jurusan, ringkasan, dan saringan">
   <div class="search">
     <label class="lbl" for="q">Jurusan / program studi</label>
     <div class="field">
@@ -242,8 +299,11 @@ footer p { margin: 0; }
     <div class="sugg" id="sugg" role="listbox" hidden></div>
     <p class="hint">Pilih nama yang <b>persis sama</b> dengan ijazahmu. "S-1 HUKUM" dan "S-1 ILMU HUKUM" dihitung berbeda oleh sistem.</p>
   </div>
+  <div id="side"></div>
+  </aside>
 
   <main id="app"><div class="loading">Memuat data formasi…</div></main>
+  </div>
 
   <footer>
     <p><b>Bukan situs resmi BKN.</b> Data disalin dari <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a> pada waktu yang tertulis di atas. Formasi instansi lain masih menyusul, jadi selalu cek lagi di SSCASN sebelum mendaftar.</p>
@@ -283,6 +343,74 @@ footer p { margin: 0; }
     { k: "cumlaude", q: "Lulusan cum laude + akreditasi A/Unggul", d: "khusus formasi Lulusan Terbaik", re: /cum laude/i },
   ];
   const PAGE = 30;
+  // ---------- ikon & kelompok warna instansi (tampilan saja) ----------
+  // Ikon garis buatan sendiri yang menggambarkan bidang kerja, BUKAN logo resmi instansi.
+  const GROUPS = { hukum: "Hukum & HAM", uang: "Keuangan & Ekonomi", aman: "Keamanan & Siber", alam: "Pangan, Alam & Kelautan",
+    sosial: "Sosial, Keluarga & Pemuda", didik: "Pendidikan, Kesehatan & Agama", lain: "Luar Negeri & lainnya" };
+  const ICONS = {
+    timbangan: '<path d="M12 4v16M8 20h8M5 7h14M7 7l-3 6M7 7l3 6M17 7l-3 6M17 7l3 6M4 13h6a3 3 0 0 1-6 0M14 13h6a3 3 0 0 1-6 0"/>',
+    palu: '<path d="M13 3l8 8-3 3-8-8z"/><path d="M14 10l-9 9M3 21h9"/>',
+    pengadilan: '<path d="M3 9l9-5 9 5M4 9h16M6 9v9M10 9v9M14 9v9M18 9v9M3 20h18"/>',
+    ham: '<circle cx="12" cy="6" r="2.5"/><path d="M5 8l7 4 7-4M12 12v4M8 21l4-5 4 5"/>',
+    paspor: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/>',
+    audit: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M8 8h6M8 12h3"/><circle cx="16" cy="15" r="3.5"/><path d="M18.5 17.5L21 20"/>',
+    periksa: '<path d="M9 3h6v3H9z"/><path d="M7 4.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V5.5a1 1 0 0 0-1-1h-1M9 14l2 2 4-4"/>',
+    grafik: '<path d="M4 20h16M7 20v-6M12 20V8M17 20V11"/>',
+    toko: '<path d="M4 10h16M5 10l1-5h12l1 5M6 10v10h12V10M10 20v-5h4v5"/>',
+    koin: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    perisai: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><rect x="9.5" y="11" width="5" height="4" rx=".8"/><path d="M10.5 11V9.5a1.5 1.5 0 0 1 3 0V11"/>',
+    mata: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    lencana: '<circle cx="12" cy="10" r="6"/><path d="M12 7l.73 1.99 2.12.08-1.66 1.32.57 2.04L12 11.25l-1.76 1.18.57-2.04-1.66-1.32 2.12-.08zM9 15.5L8 21l4-2 4 2-1-5.5"/>',
+    pohon: '<path d="M12 3l-5 7h3l-4 6h12l-4-6h3zM12 16v5"/>',
+    ikan: '<path d="M20 12c-2 3.5-5 5-8 5s-5.5-2-7-5c1.5-3 4-5 7-5s6 1.5 8 5zM5 12L2 8.5v7z"/><circle cx="15.5" cy="11" r=".8"/>',
+    tunas: '<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3.5 2.5-6 7-6 0 4-3 6-7 6zM7 21h10"/>',
+    mangkuk: '<path d="M3 11h18c0 4.5-4 8-9 8s-9-3.5-9-8zM8 21h8M9 7c0-1.5 1-1.5 1-3M13 7c0-1.5 1-1.5 1-3"/>',
+    peduli: '<path d="M12 11s-4-2.5-4-5a2 2 0 0 1 4-.5 2 2 0 0 1 4 .5c0 2.5-4 5-4 5zM2 15h3v6H2M5 16h3.5c1 0 1.5.5 2.5.5h3a1.5 1.5 0 0 1 0 3H10M5 20h9l6-4a1.5 1.5 0 0 0-2-2.3L14 16.5"/>',
+    keluarga: '<circle cx="8" cy="6.5" r="2.5"/><circle cx="16" cy="6.5" r="2.5"/><circle cx="12" cy="12.5" r="1.8"/><path d="M4 20v-4a4 4 0 0 1 6.5-3.1M20 20v-4a4 4 0 0 0-6.5-3.1M9.5 20v-2a2.5 2.5 0 0 1 5 0v2"/>',
+    piala: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',
+    toga: '<path d="M2 9l10-5 10 5-10 5zM6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v5"/>',
+    pensil: '<path d="M15 4l5 5L9 20H4v-5zM13 6l5 5"/>',
+    medis: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+    kitab: '<path d="M12 7c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5.5C17 5 14 5.5 12 7zM12 7v13.5"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3z"/>',
+    gedung: '<path d="M5 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M15 10h3a1 1 0 0 1 1 1v10M3 21h18M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/>',
+  };
+  // Dicocokkan dari potongan nama (huruf kecil), urutan penting: yang lebih spesifik di atas. 24 instansi pusat CPNS 2026.
+  const INST_MAP = [
+    [/imigrasi|pemasyarakatan/, "hukum", "paspor"],
+    [/hak asasi/, "hukum", "ham"],
+    [/mahkamah/, "hukum", "pengadilan"],
+    [/kejaksaan/, "hukum", "palu"],
+    [/hukum/, "hukum", "timbangan"],
+    [/pemeriksa keuangan/, "uang", "audit"],
+    [/pengawasan keuangan/, "uang", "periksa"],
+    [/statistik/, "uang", "grafik"],
+    [/koperasi/, "uang", "toko"],
+    [/keuangan/, "uang", "koin"],
+    [/siber|sandi/, "aman", "perisai"],
+    [/intelijen/, "aman", "mata"],
+    [/kepolisian|polri/, "aman", "lencana"],
+    [/kehutanan/, "alam", "pohon"],
+    [/kelautan|perikanan/, "alam", "ikan"],
+    [/pertanian/, "alam", "tunas"],
+    [/gizi/, "alam", "mangkuk"],
+    [/sosial/, "sosial", "peduli"],
+    [/kependudukan|bkkbn|keluarga/, "sosial", "keluarga"],
+    [/pemuda|olahraga/, "sosial", "piala"],
+    [/pendidikan tinggi|sains/, "didik", "toga"],
+    [/pendidikan/, "didik", "pensil"],
+    [/kesehatan/, "didik", "medis"],
+    [/agama/, "didik", "kitab"],
+    [/luar negeri/, "lain", "globe"],
+  ];
+  const instCache = {};
+  const instInfo = i => instCache[i] ??= (() => {
+    const n = String(D.inst[i] ?? "").toLowerCase();
+    const hit = INST_MAP.find(([re]) => re.test(n));
+    return hit ? { g: hit[1], ic: hit[2] } : { g: "lain", ic: "gedung" };
+  })();
+  const icoHtml = (i, cls = "") => `<span class="ico${cls ? " " + cls : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[instInfo(i).ic]}</svg></span>`;
+  const isWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
   // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
@@ -439,7 +567,9 @@ footer p { margin: 0; }
     const questions = READY.filter(c => needCount[c.k]);
     const answered = questions.filter(c => st.ready[c.k]).length + (st.age ? 1 : 0);
 
-    $("#app").innerHTML = `
+    // Kolom kiri (#side): catatan, saringan, ringkasan, per instansi, teaser Pro. Kolom kanan (#app): rekomendasi & peringkat.
+    // Di HP keduanya bertumpuk dengan urutan yang sama.
+    $("#side").innerHTML = `
       ${st.example ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
       ${newsBox(newHere)}
       ${P && P.watchBox ? P.watchBox(all) : ""}
@@ -469,19 +599,22 @@ footer p { margin: 0; }
         ${struck.length ? `<p class="hint"><b>${fmt(struck.length)} formasi dicoret</b> karena belum cocok dengan jawaban cek kesiapanmu.</p>` : ""}
         ${instRows.length > 1 ? (() => {
           // Tampilan saja: 5 instansi teratas selalu terlihat, sisanya dilipat supaya peringkat tidak tenggelam.
-          const bar = ([i, v]) => `<button class="ibar" data-inst="${i}" aria-pressed="${st.inst === +i}">
-            <span class="nm">${esc(D.inst[i])}</span><span class="ct num">${fmt(v.q)} kursi · ${fmt(v.f)} formasi</span>
+          const bar = ([i, v]) => `<button class="ibar g-${instInfo(i).g}" data-inst="${i}" aria-pressed="${st.inst === +i}">
+            ${icoHtml(i)}<span class="nm">${esc(D.inst[i])}</span><span class="ct num">${fmt(v.q)} kursi · ${fmt(v.f)} formasi</span>
             <span class="track"><i style="width:${(v.q / maxQ * 100).toFixed(1)}%"></i></span></button>`;
           const TOP = 5, rest = instRows.slice(TOP);
           const restOpen = st.instOpen || rest.some(([i]) => st.inst === +i);
           return `<div class="inst"><h3>Per instansi <span class="hint">(ketuk untuk menyaring)</span></h3>
             ${instRows.slice(0, TOP).map(bar).join("")}
             ${rest.length ? `<details class="inst-more" id="pInst" ${restOpen ? "open" : ""}><summary><span class="tg">${restOpen ? "Sembunyikan" : "Lihat"} ${fmt(rest.length)} instansi lain</span></summary>
-              <div>${rest.map(bar).join("")}</div></details>` : ""}</div>`;
+              <div>${rest.map(bar).join("")}</div></details>` : ""}
+            ${legendHtml()}</div>`;
         })() : ""}
         ${P ? P.exportBox(ok, struck) : ""}
       </section>
+      ${P ? "" : proTeaser()}`;
 
+    $("#app").innerHTML = `
       ${P ? P.recoBox(ok) + P.compareBox() : ""}
 
       <section class="list-wrap" aria-label="Peringkat formasi" style="display:flex;flex-direction:column;gap:10px">
@@ -494,7 +627,6 @@ footer p { margin: 0; }
         ${struck.length ? `<button class="more" id="toggleStruck">${st.showStruck ? "Sembunyikan" : "Lihat"} ${fmt(struck.length)} formasi yang dicoret</button>
           ${st.showStruck ? `<div class="list">${struck.slice(0, 60).map(r => item(r, -1)).join("")}</div>${struck.length > 60 ? `<p class="hint">Ditampilkan 60 dari ${fmt(struck.length)}.</p>` : ""}` : ""}` : ""}
       </section>
-      ${P ? "" : proTeaser()}
       ${guruNote()}`;
     bind();
     if (focusId && $("#" + focusId)) { const el = $("#" + focusId); el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} }
@@ -548,13 +680,26 @@ footer p { margin: 0; }
       ["Kabar formasi baru", "Dikabari saat ada formasi baru untuk jurusanmu"],
       ["Simpan & bandingkan", "Bandingkan 3 formasi berdampingan, lalu unduh Rencana Formasi-ku (Excel)"],
     ];
+    // Ringkas: daftar fitur dilipat (di HP tertutup, di layar lebar terbuka) supaya tidak menutupi hasil utama.
+    const featOpen = st.proOpen ?? isWide();
     return `<section class="pro" aria-label="Formasi Pro">
       <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="hint">segera hadir, khusus follower @asn.motion</span></div>
-      <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul>
+      <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
+      <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
       <div class="pro-login"><label class="lbl" for="proId">Sudah punya akses Pro?</label>
         <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" placeholder="email saat membeli / kode akses"><button class="btn primary" id="proGo" type="button">Masuk Pro</button></div>
         <p class="hint" id="proMsg">Follow @asn.motion supaya kamu tahu saat Formasi Pro dibuka.</p></div>
     </section>`;
+  }
+
+  // Legenda kelompok warna: hanya kelompok yang ada di data. Dilipat di HP, terbuka di layar lebar.
+  function legendHtml() {
+    const have = new Set(D.inst.map((n, i) => instInfo(i).g));
+    const gs = Object.keys(GROUPS).filter(g => have.has(g));
+    if (!gs.length) return "";
+    const open = st.legendOpen ?? isWide();
+    return `<details class="legend" id="pLegend" ${open ? "open" : ""}><summary><span class="tg">${open ? "Sembunyikan" : "Lihat"} arti warna ikon</span></summary>
+      <ul>${gs.map(g => `<li class="g-${g}"><i aria-hidden="true"></i>${esc(GROUPS[g])}</li>`).join("")}</ul></details>`;
   }
 
   function newsBox(newHere) {
@@ -581,11 +726,11 @@ footer p { margin: 0; }
       P && P.radarBadge ? P.radarBadge(r) : "",
     ].join("");
     const open = st.open.has(r.id), struck = r.why.length > 0;
-    return `<article class="item${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
+    return `<article class="item g-${instInfo(r.inst).g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
       <button type="button" data-open="${r.id}" aria-expanded="${open}">
         <span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>
         <span class="t"><h3>${esc(r.jab)}</h3>
-          <span class="sub">${esc(D.inst[r.inst])} · ${esc(lokShort)}${r.gmax ? ` · Rp ${juta(r.gmin)}–${juta(r.gmax)} jt` : ""}</span>
+          <span class="sub">${icoHtml(r.inst, "sm")}${esc(D.inst[r.inst])} ·${esc(lokShort)}${r.gmax ? ` · Rp ${juta(r.gmin)}–${juta(r.gmax)} jt` : ""}</span>
           ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
           <span class="badges">${badges}</span></span>
         <span class="score">${r.ratio == null ? `<span class="all">Semua<br>jurusan</span>` : `<b class="num">${ratioFmt(r.ratio)}</b>`}
@@ -658,7 +803,10 @@ footer p { margin: 0; }
     $$("[data-open]").forEach(b => b.onclick = () => { const id = +b.dataset.open; st.open.has(id) ? st.open.delete(id) : st.open.add(id); render(); });
     $("#pFilter").ontoggle = e => { st.filterOpen = e.target.open; };
     $("#pInst") && ($("#pInst").ontoggle = e => { st.instOpen = e.target.open; const t = e.target.querySelector(".tg"); t && (t.textContent = t.textContent.replace(/^(Lihat|Sembunyikan)/, e.target.open ? "Sembunyikan" : "Lihat")); });
-    $("#lok").oninput = e => { st.lok = e.target.value; reset(); clearTimeout(typing); typing = setTimeout(render, 300); };
+    const togText = e => { const t = e.target.querySelector(".tg"); t && (t.textContent = t.textContent.replace(/^(Lihat|Sembunyikan)/, e.target.open ? "Sembunyikan" : "Lihat")); };
+    $("#pLegend") && ($("#pLegend").ontoggle = e => { st.legendOpen = e.target.open; togText(e); });
+    $("#pPro") && ($("#pPro").ontoggle = e => { st.proOpen = e.target.open; togText(e); });
+    $("#lok").oninput =e => { st.lok = e.target.value; reset(); clearTimeout(typing); typing = setTimeout(render, 300); };
     $("#sort").onchange = e => { st.sort = e.target.value; st.show = PAGE; render(); };
     $("#more") && ($("#more").onclick = () => { st.show += PAGE; render(); });
     $("#unInst") && ($("#unInst").onclick = () => { st.inst = null; render(); });
