@@ -12,8 +12,9 @@ body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{ma
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Layout: di HP satu kolom sempit ala aplikasi (pencarian, saringan, ringkasan, teaser Pro, lalu peringkat).
-   Mulai 900px dua kolom (kiri menempel: cari + ringkasan + saring + per instansi + Pro; kanan: peringkat). Mulai 1280px kartu peringkat 2 kolom. */
+/* Layout v3: di HP satu kolom ala aplikasi (cara cari, pencarian, saringan, ringkasan, teaser Pro, lalu daftar kartu).
+   Mulai 900px: panel kendali (cari, saring, ringkasan, per instansi, Pro) tersusun 2-3 kolom di atas,
+   lalu daftar formasi berbentuk TABEL selebar penuh dengan header yang bisa diurutkan dan paginasi. */
 /* Tema terang coklat muda (keputusan pemilik 30 Nov 2026): selalu terang, tidak ikut mode gelap HP. */
 :root {
   color-scheme: light;
@@ -32,6 +33,7 @@ body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{ma
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { background: var(--sand); color: var(--ink); font: 16px/1.55 var(--f-body); -webkit-text-size-adjust: 100%; }
 .wrap { max-width: 720px; margin: 0 auto; padding-block: 20px 48px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -152,9 +154,27 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .list { display: flex; flex-direction: column; gap: 10px; }
 .item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: inset 4px 0 0 var(--gc, transparent), var(--shadow); }
 .item.top { border: 2px solid var(--gold); }
-.item > button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; width: 100%; text-align: left; border: 0; background: transparent; padding: 14px 12px; align-items: start; border-radius: var(--r); }
-.rank { font: 800 14px var(--f-display); color: var(--ink-2); background: var(--sand); border-radius: 10px; min-height: 30px; display: flex; align-items: center; justify-content: center; }
+/* Kartu HP v3: instansi kecil + jabatan tebal, kotak rasio di kanan, pil kursi/jenis/gaji, chip prodi, lokasi berikon pin */
+.item > button { display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; border: 0; background: transparent; padding: 14px 14px 12px 16px; border-radius: var(--r); }
+.c-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.c-inst { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.3; color: var(--ink-2); min-width: 0; }
+.c-inst .ico.sm { margin-right: 0; vertical-align: middle; }
+.rank { flex: none; font: 800 12.5px var(--f-display); color: var(--ink-2); background: var(--sand); border-radius: 8px; padding: 2px 7px; }
 .item.top .rank { color: var(--gold-ink); background: var(--gold); }
+.pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.pl { font-size: 12.5px; font-weight: 600; line-height: 1.35; padding: 3px 9px; border-radius: 8px; }
+.pl.kq { background: var(--sand); color: var(--ink); }
+.pl.um { background: var(--info-soft); color: var(--info); }
+.pl.kh { background: var(--gold-soft); color: var(--ink); }
+.pl.gj { background: var(--ok-soft); color: var(--ok); }
+.pc { display: flex; flex-direction: column; gap: 4px; }
+.pc .lbl { font-size: 11.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { font-size: 12.5px; line-height: 1.35; padding: 3px 8px; border-radius: 8px; background: var(--sand); color: var(--ink); }
+.chips span.me { background: var(--terra); color: var(--terra-ink); font-weight: 600; }
+.chips span.more { background: transparent; color: var(--terra); font-weight: 600; padding-left: 2px; }
+.lokl { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; line-height: 1.4; color: var(--ink-2); }
+.pin { width: 16px; height: 16px; flex: none; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .item.struck { opacity: .78; }
 .item.struck h3 { text-decoration: line-through; text-decoration-color: var(--bad); }
 .why { font-size: 13.5px; color: var(--bad); font-weight: 600; }
@@ -170,10 +190,11 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .b.gold { background: var(--gold-soft); color: var(--ink); }
 .b.radar { background: var(--info-soft); color: var(--info); }
 .b.new { background: var(--terra); color: var(--terra-ink); }
-.score { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.score b { font: 800 22px var(--f-display); color: var(--terra); line-height: 1.1; }
-.score span { font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
-.score .all { font: 700 13px var(--f-display); color: var(--ink-2); text-align: right; }
+/* kotak rasio di kanan kartu: angka oranye di atas coklat tua (kontras > 7:1) */
+.score { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 6px 10px; border-radius: 12px; background: var(--ink); color: var(--sand); text-align: center; }
+.score .rt { font: 800 20px var(--f-display); color: var(--gold); line-height: 1.1; }
+.score .rt-na { font: 700 12.5px/1.2 var(--f-display); color: var(--sand); }
+.score small { font-size: 11.5px; line-height: 1.3; color: var(--sand); white-space: nowrap; }
 
 .detail { border-top: 1px dashed var(--line); padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 1.6; }
 .kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; margin: 0; }
@@ -238,6 +259,81 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 footer { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
 footer p { margin: 0; }
 .loading { padding: 40px 0; text-align: center; color: var(--ink-2); }
+.syarat li .b { margin-right: 6px; }
+
+/* ---------- v3: cara mencari, jelajah per instansi, saringan aktif, paginasi, tabel ---------- */
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--dune); padding: 4px; border-radius: 14px; }
+.mode { border: 0; background: transparent; min-height: 44px; border-radius: 10px; padding: 8px 10px; font: 600 14.5px/1.25 var(--f-display); color: var(--ink-2); }
+.mode[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line), 0 2px 8px rgb(58 42 28 / .1); }
+.jel { background: var(--card); border: 2px solid var(--line); border-radius: var(--r); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+.jel .field { box-shadow: none; }
+.jel select.inp { width: 100%; }
+.list-wrap { display: flex; flex-direction: column; gap: 12px; }
+.list-head h2 .pfx { color: var(--terra); }
+.active { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.active .k { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.fchip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--gold); background: var(--gold-soft); font-size: 14px; font-weight: 600; text-align: left; }
+.fchip:hover { background: var(--gold); }
+.active .linkbtn { min-height: 44px; padding: 0 4px; font-size: 14px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.pgbtn { display: flex; align-items: center; gap: 6px; }
+.pbtn { min-width: 44px; min-height: 44px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; font-size: 18px; font-weight: 700; line-height: 1; }
+.pbtn:hover:not(:disabled) { border-color: var(--gold); background: var(--gold-soft); }
+.pbtn:disabled { opacity: .4; cursor: default; }
+.pgbtn .num { min-width: 72px; text-align: center; font-weight: 600; font-size: 14.5px; }
+.ibar .y24 { grid-column: 2 / -1; font-size: 12.5px; color: var(--info); }
+.steps { margin: 0; padding: 10px 12px 10px 30px; background: var(--card); border-radius: 12px; font-size: 14.5px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+
+/* Tabel formasi (hanya dirender di layar >= 900px) */
+.tbl { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow-x: auto; }
+.ft { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; }
+.ft th { background: var(--dune); text-align: left; vertical-align: bottom; padding: 10px; font: 700 12px var(--f-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+.sortb { display: inline-flex; align-items: center; gap: 2px; border: 0; background: transparent; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; padding: 6px; margin: -6px; min-height: 40px; border-radius: 8px; }
+.sortb:hover { background: var(--gold-soft); color: var(--ink); }
+.ft th[aria-sort] .sortb { color: var(--terra); }
+.ft td { padding: 12px 10px; vertical-align: top; border-top: 1px solid var(--line); }
+.ft tr.fr { cursor: pointer; }
+.ft tr.fr > td:first-child { box-shadow: inset 4px 0 0 var(--gc, transparent); }
+.ft tr.top > td { background: #fdf3e0; }
+.ft tr.fr:hover > td { background: #fbefd8; }
+.ft tr.open > td { background: var(--gold-soft); }
+.ft tr.struck > td { opacity: .78; }
+.ft tr.struck .jb-n { text-decoration: line-through; text-decoration-color: var(--bad); }
+.ft .rk { display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; background: var(--sand); font: 800 13px var(--f-display); color: var(--ink-2); }
+.ft tr.top .rk { background: var(--gold); color: var(--gold-ink); }
+/* lebar kolom dihitung supaya muat tanpa geser di 900px (lokasi disembunyikan < 1100px dan pindah ke bawah nama jabatan) */
+.c-no { width: 44px; }
+.c-jab { min-width: 200px; }
+.jb { border: 0; background: transparent; padding: 2px 0; text-align: left; font: 700 15px/1.3 var(--f-display); color: var(--ink); overflow-wrap: anywhere; border-radius: 6px; }
+.jb:hover .jb-n { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+.jb-i, .lok-in { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 13px; line-height: 1.3; color: var(--ink-2); }
+.jb-i .ico.sm { margin-right: 0; vertical-align: middle; }
+.lok-in { align-items: flex-start; }
+.c-jab .badges { margin-top: 6px; }
+.c-jab .why { margin-top: 6px; display: block; }
+.c-kursi { width: 96px; }
+.c-kursi .kq { display: block; font: 800 22px/1.1 var(--f-display); color: var(--ink); }
+.c-kursi .pl, .c-kursi .b { display: inline-block; margin-top: 5px; }
+.c-prodi { width: 180px; }
+.pn { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.pl-list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35; }
+.pl-list li.me { color: var(--terra); font-weight: 700; }
+.pmore > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; font-size: 13px; font-weight: 600; color: var(--terra); }
+.pmore > summary::-webkit-details-marker { display: none; }
+.pmore[open] > summary::after { content: " ▲"; } .pmore:not([open]) > summary::after { content: " ▼"; }
+.c-rasio { width: 84px; }
+.c-rasio .rt { display: block; font: 800 22px/1.1 var(--f-display); color: var(--terra); }
+.c-rasio .rt-na { display: block; font: 700 13px/1.25 var(--f-display); color: var(--ink-2); }
+.c-rasio small { font-size: 12px; color: var(--ink-2); }
+.c-lok { width: 180px; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.c-gaji { width: 96px; font-weight: 600; }
+.c-sy { width: 130px; }
+.c-sy .note2 { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+.ft tr.drow > td { padding: 0; border-top: 0; background: var(--card); }
+.ft tr.drow .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; padding: 16px 20px 20px; }
+.ft tr.drow .detail > .wide { grid-column: 1 / -1; }
+@media (max-width: 1099px) { .ft .c-lok { display: none; } }
+@media (min-width: 1100px) { .ft .lok-in { display: none; } }
 @media (max-width: 420px) {
   .kv { grid-template-columns: 1fr; gap: 0; } .kv dd { margin-bottom: 6px; }
   .frow > .k { min-width: 100%; }
@@ -255,19 +351,16 @@ footer p { margin: 0; }
   .bubble { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
   .stamp { grid-column: 2; grid-row: 2; }
   .mail { width: 96px; }
-  /* 2 kolom: kiri = cari, ringkasan, saring, per instansi, Pro (menempel saat scroll); kanan = peringkat */
-  .layout { display: grid; grid-template-columns: minmax(330px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
-  .side { position: sticky; top: 12px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
-    scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 4px 8px 16px 4px; margin: -4px -8px 0 -4px; }
+  /* v3: panel kendali disusun 2-3 kolom (gaya "papan"), tabel formasi selebar penuh di bawahnya */
+  .layout { gap: 22px; }
+  .side { display: block; columns: 3 300px; column-gap: 20px; }
+  #side { display: contents; }
+  .side > *, #side > * { break-inside: avoid; margin: 0 0 16px; }
   .stat { padding: 10px; }
   .stat b { font-size: 24px; }
 }
 @media (min-width: 1280px) {
   .wrap { max-width: 1320px; }
-  .layout { grid-template-columns: 400px minmax(0, 1fr); gap: 28px; }
-  /* kartu peringkat 2 kolom; kartu yang dibuka detailnya memakai lebar penuh */
-  #app .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; grid-auto-flow: row dense; }
-  #app .list > .item.open, #app .list > .empty-state { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: no-preference) { .item { transition: border-color .15s; } .item:hover { border-color: var(--gold); } }
 </style>
@@ -289,6 +382,10 @@ footer p { margin: 0; }
 
   <div class="layout">
   <aside class="side" aria-label="Cari jurusan, ringkasan, dan saringan">
+  <div class="modes" role="group" aria-label="Cara mencari formasi">
+    <button type="button" class="mode" data-mode="jurusan" aria-pressed="true">Cari per jurusan</button>
+    <button type="button" class="mode" data-mode="jelajah" aria-pressed="false">Jelajah per instansi</button>
+  </div>
   <div class="search">
     <label class="lbl" for="q">Jurusan / program studi</label>
     <div class="field">
@@ -309,7 +406,7 @@ footer p { margin: 0; }
     <p><b>Bukan situs resmi BKN.</b> Data disalin dari <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a> pada waktu yang tertulis di atas. Formasi instansi lain masih menyusul, jadi selalu cek lagi di SSCASN sebelum mendaftar.</p>
     <p><b>Rasio kursi per prodi</b> = kuota ÷ jumlah prodi yang boleh daftar. Ini rumus bantu buatan @asn.motion, bukan aturan resmi dan bukan jaminan lolos. Jumlah pelamar asli tidak ada di data.</p>
     <p>Nilai ambang batas SKD dan aturan peserta SKB: KepmenPANRB No. 674 Tahun 2026.</p>
-    <p>v0.4 (versi gratis) · @asn.motion</p>
+    <p>v0.5 (versi gratis) · @asn.motion</p>
   </footer>
 </div>
 
@@ -342,7 +439,9 @@ footer p { margin: 0; }
     { k: "warna", q: "Tidak buta warna", d: "surat keterangan dokter", re: /buta warna/i },
     { k: "cumlaude", q: "Lulusan cum laude + akreditasi A/Unggul", d: "khusus formasi Lulusan Terbaik", re: /cum laude/i },
   ];
-  const PAGE = 30;
+  const PAGE = 20;  // formasi per halaman (paginasi). st.show = halaman × PAGE, jadi "st.show = PAGE" (dipakai pro.js) = kembali ke halaman 1
+  const NEED_LABEL = { inggris: "TOEFL/IELTS", asing: "Bhs asing", pelaut: "Sert. pelaut", str: "STR", fisik: "Syarat fisik", nikah: "Belum menikah", warna: "Tdk buta warna", cumlaude: "Cum laude" };
+  const PIN = '<svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   // ---------- ikon & kelompok warna instansi (tampilan saja) ----------
   // Ikon garis buatan sendiri yang menggambarkan bidang kerja, BUKAN logo resmi instansi.
   const GROUPS = { hukum: "Hukum & HAM", uang: "Keuangan & Ekonomi", aman: "Keamanan & Siber", alam: "Pangan, Alam & Kelautan",
@@ -417,9 +516,10 @@ footer p { margin: 0; }
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-  let D, rows, prodiCount, prodiOrder, slugToProdi, gajiSorted, jdBest;
+  let D, rows, prodiCount, prodiOrder, slugToProdi, gajiSorted, jdBest, instTotal, instByName;
   const saved = store.get("cf-ready") || {};
-  const st = { prodi: null, peng: "all", jf: new Set(["UMUM"]), age: saved.age || "", lok: "", inst: null, onlyNew: false,
+  // mode: "jurusan" (cari per jurusan, seperti sebelumnya) atau "jelajah" (semua formasi per instansi, tanpa jurusan). jq = kata cari jabatan/unit di mode jelajah.
+  const st = { mode: "jurusan", jq: "", prodi: null, peng: "all", jf: new Set(["UMUM"]), age: saved.age || "", lok: "", inst: null, onlyNew: false,
     sort: "rasio", show: PAGE, open: new Set(), ready: saved.ready || {}, showStruck: false, saved: store.get("cf-saved") || [], saveMsg: "" };
   const persist = () => store.set("cf-ready", { age: st.age, ready: st.ready });
 
@@ -462,6 +562,12 @@ footer p { margin: 0; }
     // deskripsi terpanjang untuk tiap nama jabatan, dipakai kalau deskripsi formasi kosong/pendek
     jdBest = {};
     rows.forEach(r => { const k = norm(r.jab); if (r.jd && (!jdBest[k] || r.jd.length > jdBest[k].jd.length)) jdBest[k] = r; });
+    // untuk mode Jelajah per instansi: jumlah formasi per instansi + urutan nama A-Z
+    instTotal = new Array(D.inst.length).fill(0);
+    rows.forEach(r => instTotal[r.inst]++);
+    instByName = D.inst.map((n, i) => i).sort((a, b) => String(D.inst[a]).localeCompare(String(D.inst[b]), "id"));
+    // tabel (>= 900px) atau kartu (HP): gambar ulang saat lebar layar melewati 900px
+    if (window.matchMedia) { const mq = matchMedia("(min-width: 900px)"); const re = () => render(); mq.addEventListener ? mq.addEventListener("change", re) : mq.addListener && mq.addListener(re); }
 
     const m = D.meta;
     $("#stamp").innerHTML = `Data per <b>${esc(m.diambil)}</b>${m.dicek && m.dicek !== m.diambil ? ` (dicek ulang ${esc(m.dicek)}, belum berubah)` : ""} · ${fmt(rows.length)} formasi · ${fmt(D.inst.length)} instansi`;
@@ -502,7 +608,7 @@ footer p { margin: 0; }
   function closeSugg() { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); }
 
   function pick(p, isExample = false) {
-    Object.assign(st, { prodi: p, inst: null, show: PAGE, example: isExample, onlyNew: false, onlyWatch: false, showStruck: false });
+    Object.assign(st, { mode: "jurusan", jq: "", prodi: p, inst: null, show: PAGE, example: isExample, onlyNew: false, onlyWatch: false, showStruck: false });
     st.open.clear();
     q.value = D.prodi[p]; $("#clear").hidden = false; closeSugg(); q.blur();
     const h = "#" + slug(D.prodi[p]);
@@ -512,6 +618,15 @@ footer p { margin: 0; }
 
   // ---------- hitung ----------
   function matches() {
+    if (st.mode === "jelajah") {
+      // Jelajah per instansi: semua formasi tanpa melihat jurusan. Rumus rasio sama (kursi ÷ jumlah prodi);
+      // formasi "semua jurusan" atau tanpa daftar prodi tidak diberi rasio.
+      const terms = norm(st.jq).split(" ").filter(Boolean);
+      return rows.filter(r => !terms.length || terms.every(t => (r.jabU ??= norm(r.jab) + " " + r.lokU).includes(t))).map(r => {
+        const openAll = r.ps.some(p => D.prodi[p].endsWith("SEMUA JURUSAN"));
+        return Object.assign(r, { openAll, ratio: openAll || !r.n ? null : r.q / r.n });
+      });
+    }
     const jenjang = D.prodi[st.prodi].split(" ")[0], all = D.allIdx[jenjang];
     return rows.filter(r => r.ps.includes(st.prodi) || (all !== undefined && r.ps.includes(all))).map(r => {
       const openAll = !r.ps.includes(st.prodi);
@@ -566,13 +681,23 @@ footer p { margin: 0; }
     filt(all, true).forEach(r => r.need.forEach(k => needCount[k] = (needCount[k] || 0) + 1));
     const questions = READY.filter(c => needCount[c.k]);
     const answered = questions.filter(c => st.ready[c.k]).length + (st.age ? 1 : 0);
+    // v3: mode cari, tabel/kartu, paginasi
+    const jel = st.mode === "jelajah";
+    const asTable = isWide();
+    const pages = Math.max(1, Math.ceil(ok.length / PAGE));
+    const pg = Math.min(pages, Math.max(1, Math.round(st.show / PAGE) || 1));
+    st.show = pg * PAGE;
+    const from = (pg - 1) * PAGE, pageRows = ok.slice(from, from + PAGE);
+    $(".search").hidden = jel;
+    $$(".modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === st.mode)));
 
-    // Kolom kiri (#side): catatan, saringan, ringkasan, per instansi, teaser Pro. Kolom kanan (#app): rekomendasi & peringkat.
-    // Di HP keduanya bertumpuk dengan urutan yang sama.
+    // #side: (jelajah), catatan, saringan, ringkasan, per instansi, teaser Pro. #app: rekomendasi & daftar formasi.
+    // Di HP bertumpuk; di >= 900px #side tersusun 2-3 kolom di atas tabel #app.
     $("#side").innerHTML = `
-      ${st.example ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
+      ${jel ? jelajahBox() : ""}
+      ${st.example && !jel ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
       ${newsBox(newHere)}
-      ${P && P.watchBox ? P.watchBox(all) : ""}
+      ${P && P.watchBox && !jel ? P.watchBox(all) : ""}
 
       ${P ? P.readyPanel({ questions, needCount, answered }) : ""}
 
@@ -592,42 +717,51 @@ footer p { margin: 0; }
 
       <section class="summary" aria-label="Ringkasan">
         <div class="stats">
-          <div class="stat"><b class="num">${fmt(ok.length)}</b><span>formasi bisa dilamar</span></div>
+          <div class="stat"><b class="num">${fmt(ok.length)}</b><span>${jel ? "formasi" : "formasi bisa dilamar"}</span></div>
           <div class="stat"><b class="num">${fmt(seats)}</b><span>kursi</span></div>
           <div class="stat"><b class="num">${fmt(new Set(ok.map(r => r.inst)).size)}</b><span>instansi</span></div>
         </div>
         ${struck.length ? `<p class="hint"><b>${fmt(struck.length)} formasi dicoret</b> karena belum cocok dengan jawaban cek kesiapanmu.</p>` : ""}
         ${instRows.length > 1 ? (() => {
           // Tampilan saja: 5 instansi teratas selalu terlihat, sisanya dilipat supaya peringkat tidak tenggelam.
+          // Tempat perbandingan 2024 (belum diisi): hanya tampil kalau data punya D.y2024 = { "nama instansi": { formasi, pendaftar } }
+          const n24 = v => typeof v === "number" ? fmt(v) : "–";
+          const y24 = i => { const y = D.y2024 && D.y2024[D.inst[i]]; return y ? `<span class="y24 num">2024: ${n24(y.formasi)} formasi · ${n24(y.pendaftar)} pendaftar</span>` : ""; };
           const bar = ([i, v]) => `<button class="ibar g-${instInfo(i).g}" data-inst="${i}" aria-pressed="${st.inst === +i}">
             ${icoHtml(i)}<span class="nm">${esc(D.inst[i])}</span><span class="ct num">${fmt(v.q)} kursi · ${fmt(v.f)} formasi</span>
-            <span class="track"><i style="width:${(v.q / maxQ * 100).toFixed(1)}%"></i></span></button>`;
+            <span class="track"><i style="width:${(v.q / maxQ * 100).toFixed(1)}%"></i></span>${y24(i)}</button>`;
           const TOP = 5, rest = instRows.slice(TOP);
           const restOpen = st.instOpen || rest.some(([i]) => st.inst === +i);
           return `<div class="inst"><h3>Per instansi <span class="hint">(ketuk untuk menyaring)</span></h3>
+            ${D.y2024 ? `<p class="hint" style="padding:0 8px">Angka 2024 dari: ${esc((D.meta && D.meta.sumber2024) || "[PERLU CEK sumber]")}</p>` : ""}
             ${instRows.slice(0, TOP).map(bar).join("")}
             ${rest.length ? `<details class="inst-more" id="pInst" ${restOpen ? "open" : ""}><summary><span class="tg">${restOpen ? "Sembunyikan" : "Lihat"} ${fmt(rest.length)} instansi lain</span></summary>
               <div>${rest.map(bar).join("")}</div></details>` : ""}
             ${legendHtml()}</div>`;
         })() : ""}
-        ${P ? P.exportBox(ok, struck) : ""}
+        ${P && !jel ? P.exportBox(ok, struck) : ""}
       </section>
       ${P ? "" : proTeaser()}`;
 
     $("#app").innerHTML = `
-      ${P ? P.recoBox(ok) + P.compareBox() : ""}
+      ${P ? (jel ? "" : P.recoBox(ok)) + P.compareBox() : ""}
 
-      <section class="list-wrap" aria-label="Peringkat formasi" style="display:flex;flex-direction:column;gap:10px">
-        <div class="list-head"><h2>Peringkat formasi${st.inst !== null ? ` · ${esc(D.inst[st.inst])}` : ""}${st.onlyNew ? " · baru" : ""}</h2>
-          ${st.inst !== null ? `<button class="chip" id="unInst">Semua instansi ✕</button>` : ""}
-          ${ok.length ? `<p class="hint">Angka oranye di kanan = <b>rasio kursi per prodi</b>. Makin besar, makin banyak kursi untuk tiap jurusan yang boleh daftar. Ketuk kartu untuk lihat detail.</p>` : ""}</div>
-        <div class="list">${ok.length ? ok.slice(0, st.show).map((r, k) => item(r, k)).join("") :
-          `<div class="empty-state"><img src="data:image/webp;base64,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" width="200" height="309" alt="">Tidak ada formasi yang cocok. Coba buka "Saring & urutkan" dan longgarkan saringannya.</div>`}</div>
-        ${ok.length > st.show ? `<button class="more" id="more">Tampilkan ${Math.min(PAGE, ok.length - st.show)} lagi (sisa ${fmt(ok.length - st.show)})</button>` : ""}
+      <section class="list-wrap" id="listTop" aria-label="${jel ? "Jelajah formasi per instansi" : "Peringkat formasi"}">
+        <div class="list-head">
+          <h2>${jel ? `Jelajah formasi · ${st.inst !== null ? esc(D.inst[st.inst]) : "semua instansi"}` : `Peringkat formasi untuk <span class="pfx">${esc(D.prodi[st.prodi])}</span>`}${st.onlyNew ? " · baru" : ""}</h2>
+          ${jel
+            ? `<p class="hint">Semua formasi ditampilkan <b>tanpa melihat jurusan</b>. Pastikan jurusanmu ada di kolom prodi sebelum melamar. <button class="linkbtn" type="button" data-mode="jurusan">Kembali cari per jurusan</button></p>`
+            : `<p class="hint">Daftar ini disusun dari <b>jurusan</b> yang kamu pilih. Mau lihat semua formasi satu instansi tanpa jurusan? <button class="linkbtn" type="button" data-mode="jelajah">Jelajah per instansi</button></p>`}
+          ${activeChips(jel)}
+          ${ok.length ? `<p class="hint"><b>Rasio</b> = kursi ÷ jumlah prodi yang boleh daftar. Makin besar, makin banyak kursi untuk tiap jurusan. ${asTable ? "Ketuk judul kolom untuk mengurutkan, ketuk baris untuk detail & persyaratan." : "Ketuk kartu untuk detail & persyaratan."}</p>
+          <p class="hint num">Menampilkan <b>${fmt(from + 1)}–${fmt(from + pageRows.length)}</b> dari <b>${fmt(ok.length)}</b> formasi${pages > 1 ? ` · halaman ${pg}/${fmt(pages)}` : ""}</p>` : ""}</div>
+        ${ok.length && asTable ? tableHtml(pageRows, from) : `<div class="list">${ok.length ? pageRows.map((r, k) => item(r, from + k)).join("") :
+          `<div class="empty-state"><img src="data:image/webp;base64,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" width="200" height="309" alt="">Tidak ada formasi yang cocok. Coba buka "Saring & urutkan" dan longgarkan saringannya${st.inst !== null || st.lok || st.jq ? `, atau ketuk <b>Reset semua saringan</b> di atas` : ""}.</div>`}</div>`}
+        ${ok.length ? pager(ok.length, pg, pages, from, pageRows.length) : ""}
         ${struck.length ? `<button class="more" id="toggleStruck">${st.showStruck ? "Sembunyikan" : "Lihat"} ${fmt(struck.length)} formasi yang dicoret</button>
-          ${st.showStruck ? `<div class="list">${struck.slice(0, 60).map(r => item(r, -1)).join("")}</div>${struck.length > 60 ? `<p class="hint">Ditampilkan 60 dari ${fmt(struck.length)}.</p>` : ""}` : ""}` : ""}
+          ${st.showStruck ? `${asTable ? tableHtml(struck.slice(0, 60), -1) : `<div class="list">${struck.slice(0, 60).map(r => item(r, -1)).join("")}</div>`}${struck.length > 60 ? `<p class="hint">Ditampilkan 60 dari ${fmt(struck.length)}.</p>` : ""}` : ""}` : ""}
       </section>
-      ${guruNote()}`;
+      ${jel ? "" : guruNote()}`;
     bind();
     if (focusId && $("#" + focusId)) { const el = $("#" + focusId); el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} }
   }
@@ -697,7 +831,7 @@ footer p { margin: 0; }
     const have = new Set(D.inst.map((n, i) => instInfo(i).g));
     const gs = Object.keys(GROUPS).filter(g => have.has(g));
     if (!gs.length) return "";
-    const open = st.legendOpen ?? isWide();
+    const open = st.legendOpen ?? false;  // v3: tertutup di semua layar supaya panel kendali di atas tabel tetap pendek
     return `<details class="legend" id="pLegend" ${open ? "open" : ""}><summary><span class="tg">${open ? "Sembunyikan" : "Lihat"} arti warna ikon</span></summary>
       <ul>${gs.map(g => `<li class="g-${g}"><i aria-hidden="true"></i>${esc(GROUPS[g])}</li>`).join("")}</ul></details>`;
   }
@@ -707,36 +841,127 @@ footer p { margin: 0; }
     if (!m.banding) return `<div class="news"><p><b>Baru hari ini:</b> fitur ini mulai aktif setelah data diambil ulang. Nanti di sini muncul formasi dan instansi yang baru tayang di SSCASN.</p></div>`;
     if (!m.baru && !m.berubah && !m.hilang) return `<div class="news"><p><b>Belum ada perubahan</b> sejak ${esc(m.banding)}.</p></div>`;
     return `<div class="news"><p><b>Sejak ${esc(m.banding)}:</b> ${fmt(m.baru)} formasi baru${m.berubah ? ` · ${fmt(m.berubah)} kuota berubah` : ""}${m.hilang ? ` · ${fmt(m.hilang)} formasi hilang` : ""}${m.instansi_baru.length ? `<br>Instansi baru: <b>${m.instansi_baru.map(esc).join(", ")}</b>` : ""}</p>
-      ${newHere ? `<div><button class="chip" id="onlyNew" aria-pressed="${st.onlyNew}">Tampilkan ${fmt(newHere)} yang baru untuk jurusanmu</button></div>` : `<p class="hint">Belum ada yang baru untuk jurusan ini.</p>`}</div>`;
+      ${newHere ? `<div><button class="chip" id="onlyNew" aria-pressed="${st.onlyNew}">Tampilkan ${fmt(newHere)} yang baru${st.mode === "jelajah" ? "" : " untuk jurusanmu"}</button></div>` : `<p class="hint">Belum ada yang baru ${st.mode === "jelajah" ? "di pilihan ini" : "untuk jurusan ini"}.</p>`}</div>`;
   }
 
+  // ---------- potongan tampilan daftar (kartu HP & tabel layar lebar) ----------
+  const isMine = (r, p) => st.mode !== "jelajah" && (p === st.prodi || (r.openAll && D.prodi[p].endsWith("SEMUA JURUSAN")));
+  const prodiMineFirst = r => r.ps.slice().sort((a, b) => isMine(r, b) - isMine(r, a));
+  const jfShort = r => r.jf === "UMUM" ? "Umum" : `Khusus · ${esc(JF_LABEL[r.jf] || r.jf)}`;
+  const gajiTxt = r => r.gmax ? `Rp ${juta(r.gmin)}–${juta(r.gmax)} jt` : "";
+  const ratioHtml = r => r.ratio == null
+    ? `<span class="rt-na">${r.openAll ? "Semua jurusan" : "–"}</span><small>${r.openAll ? "tanpa rasio" : "prodi tak tertulis"}</small>`
+    : `<b class="rt num">${ratioFmt(r.ratio)}</b><small>rasio</small>`;
+  // label Baru, perubahan kuota, simpan, radar (tampil di kartu & di kolom jabatan)
+  const tagBadges = r => [
+    r.isNew ? `<span class="b new">Baru</span>` : "",
+    r.qOld >= 0 ? `<span class="b new">Kuota ${fmt(r.qOld)} → ${fmt(r.q)}</span>` : "",
+    P && P.isSaved(r) ? `<span class="b gold">★ Disimpan</span>` : "",
+    P && P.radarBadge ? P.radarBadge(r) : "",
+  ].join("");
+  // syarat ringkas: batas usia ketat + syarat wajib yang dikenali
+  const syBadges = r => [
+    r.umax != null && r.umax < 35 ? `<span class="b warn">Usia ${r.umin}–${r.umax}</span>` : "",
+    ...r.need.map(n => `<span class="b warn">Wajib: ${NEED_LABEL[n]}</span>`),
+  ].join("");
+  const extraTotal = r => r.sy.length + (r.str ? 1 : 0);
+
   function item(r, k) {
-    const lokParts = r.lok.split(" | ");
-    const lokShort = lokParts.length > 1 ? lokParts[lokParts.length - 1] : r.lok;
-    const needLabels = r.need.map(n => ({ inggris: "TOEFL/IELTS", asing: "Bhs asing", pelaut: "Sert. pelaut", str: "STR", fisik: "Syarat fisik", nikah: "Belum menikah", warna: "Tdk buta warna", cumlaude: "Cum laude" }[n]));
-    const badges = [
-      r.isNew ? `<span class="b new">Baru</span>` : "",
-      r.qOld >= 0 ? `<span class="b new">Kuota ${fmt(r.qOld)} → ${fmt(r.q)}</span>` : "",
-      r.peng !== "CPNS" ? `<span class="b pppk">${esc(r.peng)}</span>` : "",
-      r.jf !== "UMUM" ? `<span class="b gold">${esc(JF_LABEL[r.jf] || r.jf)}</span>` : "",
-      r.umax != null && r.umax < 35 ? `<span class="b warn">Usia ${r.umin}–${r.umax}</span>` : "",
-      needLabels.length ? `<span class="b warn">Wajib: ${needLabels.join(", ")}</span>` : "",
-      r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "",
-      P && P.isSaved(r) ? `<span class="b gold">★ Disimpan</span>` : "",
-      P && P.radarBadge ? P.radarBadge(r) : "",
-    ].join("");
     const open = st.open.has(r.id), struck = r.why.length > 0;
+    const ps = prodiMineFirst(r), MAXC = 3;
+    const badges = tagBadges(r) + (r.peng !== "CPNS" ? `<span class="b pppk">${esc(r.peng)}</span>` : "") + syBadges(r)
+      + (r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "");
     return `<article class="item g-${instInfo(r.inst).g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
       <button type="button" data-open="${r.id}" aria-expanded="${open}">
-        <span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>
-        <span class="t"><h3>${esc(r.jab)}</h3>
-          <span class="sub">${icoHtml(r.inst, "sm")}${esc(D.inst[r.inst])} ·${esc(lokShort)}${r.gmax ? ` · Rp ${juta(r.gmin)}–${juta(r.gmax)} jt` : ""}</span>
-          ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
-          <span class="badges">${badges}</span></span>
-        <span class="score">${r.ratio == null ? `<span class="all">Semua<br>jurusan</span>` : `<b class="num">${ratioFmt(r.ratio)}</b>`}
-          <span class="num">${fmt(r.q)} kursi / ${r.n} prodi</span></span>
+        <span class="c-top"><span class="t">
+            <span class="c-inst"><span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
+            <h3>${esc(r.jab)}</h3></span>
+          <span class="score">${ratioHtml(r)}</span></span>
+        <span class="pills"><span class="pl kq num">${fmt(r.q)} kursi</span><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${gajiTxt(r) ? `<span class="pl gj num">${gajiTxt(r)}</span>` : ""}</span>
+        ${r.n ? `<span class="pc"><span class="lbl">Prodi yang diterima (${fmt(r.n)})</span><span class="chips">${ps.slice(0, MAXC).map(p => `<span${isMine(r, p) ? ' class="me"' : ""}>${esc(D.prodi[p])}</span>`).join("")}${ps.length > MAXC ? `<span class="more">+${fmt(ps.length - MAXC)} lainnya</span>` : ""}</span></span>` : ""}
+        <span class="lokl">${PIN}<span>${esc(r.lok.split(" | ").join(" › "))}</span></span>
+        ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
+        <span class="badges">${badges}</span>
       </button>
       ${open ? detail(r) : ""}</article>`;
+  }
+
+  function prodiCell(r) {
+    if (!r.n) return `<span class="hint">Tidak tertulis</span>`;
+    const ps = prodiMineFirst(r), MAXC = 3;
+    const li = p => `<li${isMine(r, p) ? ' class="me"' : ""}>${esc(D.prodi[p])}</li>`;
+    return `<span class="pn">${fmt(r.n)} prodi</span><ul class="pl-list">${ps.slice(0, MAXC).map(li).join("")}</ul>
+      ${ps.length > MAXC ? `<details class="pmore"><summary>+${fmt(ps.length - MAXC)} lainnya</summary><ul class="pl-list">${ps.slice(MAXC).map(li).join("")}</ul></details>` : ""}`;
+  }
+
+  function trow(r, k) {
+    const open = st.open.has(r.id), struck = r.why.length > 0, ex = extraTotal(r);
+    const g = instInfo(r.inst).g, lp = r.lok.split(" | ");
+    return `<tr class="fr g-${g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}" data-tr="${r.id}">
+        <td class="c-no"><span class="rk num">${struck ? "✕" : fmt(k + 1)}</span></td>
+        <td class="c-jab"><button type="button" class="jb" data-open="${r.id}" aria-expanded="${open}"><span class="jb-n">${esc(r.jab)}</span></button>
+          <span class="jb-i">${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
+          <span class="lok-in">${PIN}<span>${esc(lp[lp.length - 1])}</span></span>
+          ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
+          <span class="badges">${tagBadges(r)}</span></td>
+        <td class="c-kursi"><b class="kq num">${fmt(r.q)}</b><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${r.peng !== "CPNS" ? ` <span class="b pppk">${esc(r.peng)}</span>` : ""}</td>
+        <td class="c-prodi">${prodiCell(r)}</td>
+        <td class="c-rasio">${ratioHtml(r)}</td>
+        <td class="c-lok">${esc(lp.join(" › "))}</td>
+        <td class="c-gaji">${gajiTxt(r) ? `<span class="num">${gajiTxt(r)}</span>` : `<span class="hint">tidak tertulis</span>`}</td>
+        <td class="c-sy"><span class="badges">${syBadges(r)}</span><span class="note2">${ex ? `${fmt(ex)} syarat tambahan` : "Tanpa syarat tambahan"}</span></td>
+      </tr>${open ? `<tr class="drow g-${g}"><td colspan="8">${detail(r)}</td></tr>` : ""}`;
+  }
+
+  function tableHtml(list, from) {
+    // Header yang bisa diurutkan memakai mekanisme urut yang sudah ada (st.sort). Arah urut tetap: terbesar dulu (syarat: paling sedikit dulu).
+    const th = (cls, label, key) => {
+      if (!key) return `<th class="${cls}" scope="col">${label}</th>`;
+      const on = st.sort === key, asc = key === "syarat";
+      return `<th class="${cls}" scope="col"${on ? ` aria-sort="${asc ? "ascending" : "descending"}"` : ""}><button type="button" class="sortb" data-sort="${key}" title="Urutkan: ${asc ? "syarat paling sedikit dulu" : "terbesar dulu"}">${label}<span aria-hidden="true">${on ? (asc ? " ↑" : " ↓") : " ↕"}</span></button></th>`;
+    };
+    return `<div class="tbl"><table class="ft">
+      <thead><tr>${th("c-no", "#")}${th("c-jab", "Jabatan · instansi")}${th("c-kursi", "Kursi", "kuota")}${th("c-prodi", "Prodi diterima")}${th("c-rasio", "Rasio", "rasio")}${th("c-lok", "Lokasi / unit")}${th("c-gaji", "Gaji", "gaji")}${th("c-sy", "Syarat", "syarat")}</tr></thead>
+      <tbody>${list.map((r, i) => trow(r, from < 0 ? -1 : from + i)).join("")}</tbody></table></div>`;
+  }
+
+  function pager(total, pg, pages, from, n) {
+    const b = (to, label, aria) => `<button type="button" class="pbtn" data-pg="${to}" aria-label="${aria}"${to < 1 || to > pages || to === pg ? " disabled" : ""}>${label}</button>`;
+    return `<nav class="pager" aria-label="Halaman daftar formasi">
+      <p class="hint num">Menampilkan <b>${fmt(from + 1)}–${fmt(from + n)}</b> dari <b>${fmt(total)}</b> formasi</p>
+      ${pages > 1 ? `<div class="pgbtn">${b(1, "«", "Halaman pertama")}${b(pg - 1, "‹", "Halaman sebelumnya")}<span class="num" aria-current="page">${pg} / ${fmt(pages)}</span>${b(pg + 1, "›", "Halaman berikutnya")}${b(pages, "»", "Halaman terakhir")}</div>` : ""}
+    </nav>`;
+  }
+
+  // Chip saringan aktif di atas daftar: ketuk ✕ untuk melepas satu saringan, atau reset semuanya.
+  function activeChips(jel) {
+    const c = [];
+    if (st.inst !== null) c.push(["inst", `Instansi: ${esc(D.inst[st.inst])}`]);
+    if (jel && st.jq.trim()) c.push(["jq", `Cari: “${esc(st.jq.trim())}”`]);
+    if (st.peng !== "all") c.push(["peng", `Jenis: ${st.peng === "cpns" ? "CPNS" : "PPPK"}`]);
+    if (!(st.jf.size === 1 && st.jf.has("UMUM"))) c.push(["jf", `Formasi: ${st.jf.size ? [...st.jf].map(k => esc(JF_LABEL[k] || k)).join(", ") : "semua"}`]);
+    if (st.lok.trim()) c.push(["lok", `Lokasi: “${esc(st.lok.trim())}”`]);
+    if (st.onlyNew) c.push(["new", "Hanya yang baru"]);
+    if (!c.length) return "";
+    return `<div class="active" role="group" aria-label="Saringan aktif"><span class="k">Saringan aktif:</span>
+      ${c.map(([k, l]) => `<button type="button" class="fchip" data-clr="${k}" aria-label="Lepas saringan ${l}">${l} <span aria-hidden="true">✕</span></button>`).join("")}
+      ${st.inst !== null ? `<button type="button" class="linkbtn" data-clr="inst">Tampilkan semua instansi</button>` : ""}
+      <button type="button" class="linkbtn" data-clr="all">Reset semua saringan</button></div>`;
+  }
+
+  // Mode Jelajah per instansi: pilih instansi + cari jabatan/unit (tanpa jurusan)
+  function jelajahBox() {
+    return `<div class="jel">
+      <label class="lbl" for="jInst">Pilih instansi</label>
+      <select class="inp" id="jInst">
+        <option value="">Semua instansi (${fmt(rows.length)} formasi)</option>
+        ${instByName.map(i => `<option value="${i}"${st.inst === i ? " selected" : ""}>${esc(D.inst[i])} (${fmt(instTotal[i])})</option>`).join("")}
+      </select>
+      <label class="lbl" for="jq">Cari jabatan atau unit <span style="text-transform:none;letter-spacing:0">(boleh kosong)</span></label>
+      <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="jq" type="search" autocomplete="off" placeholder="contoh: analis, auditor, Medan" value="${esc(st.jq)}"></div>
+      <p class="hint">Di mode ini semua formasi tampil <b>tanpa melihat jurusan</b>, 20 per halaman. Mau tahu formasi mana yang menerima jurusanmu? Pakai <b>Cari per jurusan</b>.</p>
+    </div>`;
   }
 
   function detail(r) {
@@ -768,20 +993,23 @@ footer p { margin: 0; }
             <span>Pastikan rinciannya di pengumuman resmi instansi sebelum menjadikannya alasan utama memilih formasi.</span></div>`
           : `<p class="hint">Tidak tertulis di SSCASN.</p>`}</div>
 
-      <div><h4>${r.n} prodi yang boleh daftar</h4><div class="prodi">${r.ps.map(p => `<span class="${p === st.prodi || (r.openAll && D.prodi[p].endsWith("SEMUA JURUSAN")) ? "me" : ""}">${esc(D.prodi[p])}</span>`).join("")}</div></div>
+      <div class="wide"><h4>${r.n ? `${r.n} prodi yang boleh daftar` : "Prodi yang boleh daftar"}</h4>${r.n ? `<div class="prodi">${prodiMineFirst(r).map(p => `<span class="${isMine(r, p) ? "me" : ""}">${esc(D.prodi[p])}</span>`).join("")}</div>` : `<p class="hint">Tidak tertulis di data SSCASN. Cek langsung di SSCASN.</p>`}</div>
 
-      <div><h4>Syarat tambahan</h4>${wajib.length || opsi.length || r.str ? `<ul class="syarat">
-        ${r.str ? `<li>STR aktif</li>` : ""}
-        ${wajib.map(s => `<li>${esc(s[0])}</li>`).join("")}
-        ${opsi.map(s => `<li>${esc(s[0])} <small>(tidak wajib)</small></li>`).join("")}</ul>` : `<p>Tidak ada. Cukup dokumen umum.</p>`}
-        <p class="hint" style="margin-top:6px">Dokumen umum semua formasi CPNS: transkrip nilai + bukti akreditasi, dan surat lamaran bermeterai dari SSCASN.</p></div>
+      <div class="wide"><h4>Persyaratan tambahan formasi ini</h4>${wajib.length || opsi.length || r.str ? `<ol class="syarat">
+        ${r.str ? `<li><span class="b warn">Wajib</span>STR (Surat Tanda Registrasi) yang masih aktif.</li>` : ""}
+        ${wajib.map(s => `<li><span class="b warn">Wajib</span>${esc(s[0])}</li>`).join("")}
+        ${opsi.map(s => `<li><span class="b">Tidak wajib</span>${esc(s[0])}</li>`).join("")}</ol>
+        <p class="hint" style="margin-top:6px">Kalimat di atas disalin apa adanya dari SSCASN.</p>` : `<p>Tidak ada persyaratan tambahan khusus. Cukup persyaratan umum.</p>`}
+        <div class="box" style="margin-top:8px"><span>Persyaratan umum (KTP, ijazah, transkrip nilai, dll.) berlaku untuk semua formasi, jadi tidak ditulis ulang di sini.</span>
+          <span>Rincian bisa bertambah. Selalu cek pengumuman resmi instansi ${esc(D.inst[r.inst])} sebelum mengunggah dokumen.</span></div></div>
 
       ${r.peng === "CPNS" ? `<div><h4>Target nilai & tahap SKB</h4>
         <div class="pg">${(PG[r.jf] || PG.UMUM).map(s => `<span>${s}</span>`).join("")}</div>
         <p class="hint" style="margin-top:6px">Nilai ambang batas SKD 2026 untuk formasi ${esc(JF_LABEL[r.jf] || r.jf)}. Yang lanjut ke SKB paling banyak <b class="num">${fmt(skb)} orang</b> (3 × ${fmt(r.q)} kursi), yaitu peringkat SKD terbaik yang lolos ambang batas.</p></div>` : ""}
 
       <div class="box">${r.ratio == null
-        ? `Formasi ini terbuka untuk semua jurusan di jenjangmu, jadi rasionya tidak bisa dihitung. Pesaingnya bisa sangat banyak.`
+        ? (r.openAll || r.n ? `Formasi ini terbuka untuk semua jurusan di jenjangmu, jadi rasionya tidak bisa dihitung. Pesaingnya bisa sangat banyak.`
+          : `Daftar prodi formasi ini tidak tertulis di data SSCASN, jadi rasionya tidak bisa dihitung.`)
         : `<span>Rasio = ${fmt(r.q)} kursi ÷ ${r.n} prodi = <b>${ratioFmt(r.ratio)}</b>. Makin besar, makin banyak kursi untuk tiap jurusan yang boleh daftar. Ini perkiraan kasar karena jumlah pelamar asli tidak ada di data.</span>`}</div>
       ${P ? P.saveBtn(r) : ""}
       <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">Cek langsung di SSCASN ↗</a>
@@ -795,12 +1023,47 @@ footer p { margin: 0; }
   }
 
   let typing;
+  // Buka/tutup detail. Dari kotak rekomendasi (jump): pindah ke halaman tempat formasi itu berada lalu gulir ke sana.
+  function toggleOpen(id, jump) {
+    const was = st.open.has(id);
+    was ? st.open.delete(id) : st.open.add(id);
+    if (jump && !was && st.last) { const i = st.last.ok.findIndex(r => r.id === id); if (i >= 0) st.show = (Math.floor(i / PAGE) + 1) * PAGE; }
+    render();
+    if (jump && !was) { const el = $(`#app tr[data-tr="${id}"], #app .item [data-open="${id}"]`); el && el.scrollIntoView({ block: "center" }); }
+  }
   function bind() {
-    const reset = () => { st.inst = null; st.show = PAGE; };
+    // di mode Jelajah, instansi adalah pilihan utama, jadi tidak ikut terhapus saat saringan lain diubah
+    const reset = () => { if (st.mode !== "jelajah") st.inst = null; st.show = PAGE; };
     $$("[data-peng]").forEach(b => b.onclick = () => { st.peng = b.dataset.peng; reset(); render(); });
     $$("[data-jf]").forEach(b => b.onclick = () => { const k = b.dataset.jf; st.jf.has(k) ? st.jf.delete(k) : st.jf.add(k); reset(); render(); });
     $$("[data-inst]").forEach(b => b.onclick = () => { const i = +b.dataset.inst; st.inst = st.inst === i ? null : i; st.show = PAGE; render(); });
-    $$("[data-open]").forEach(b => b.onclick = () => { const id = +b.dataset.open; st.open.has(id) ? st.open.delete(id) : st.open.add(id); render(); });
+    $$("[data-open]").forEach(b => b.onclick = () => toggleOpen(+b.dataset.open, !!b.closest(".reco")));
+    // tabel: ketuk di mana saja pada baris membuka detail (kecuali tombol/tautan/daftar prodi yang dilipat)
+    $$("tr[data-tr]").forEach(tr => tr.onclick = e => { if (e.target.closest("button, a, summary, details, input, select")) return; toggleOpen(+tr.dataset.tr, false); });
+    $$("[data-sort]").forEach(b => b.onclick = () => { st.sort = b.dataset.sort; st.show = PAGE; render(); });
+    $$("[data-pg]").forEach(b => b.onclick = () => {
+      st.show = +b.dataset.pg * PAGE; render();
+      const top = $("#listTop"); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+    });
+    $$("[data-mode]").forEach(b => b.onclick = () => {
+      const m = b.dataset.mode; if (m === st.mode) return;
+      Object.assign(st, { mode: m, show: PAGE, showStruck: false, onlyNew: false, onlyWatch: false });
+      if (m === "jurusan") { st.jq = ""; st.inst = null; }
+      st.open.clear(); render();
+      const f = m === "jelajah" ? $("#jInst") : $("#q"); f && f.focus({ preventScroll: false });
+    });
+    $$("[data-clr]").forEach(b => b.onclick = () => {
+      const k = b.dataset.clr, all = k === "all";
+      if (all || k === "inst") st.inst = null;
+      if (all || k === "jq") st.jq = "";
+      if (all || k === "peng") st.peng = "all";
+      if (all || k === "jf") st.jf = new Set(["UMUM"]);
+      if (all || k === "lok") st.lok = "";
+      if (all || k === "new") st.onlyNew = false;
+      st.show = PAGE; render();
+    });
+    $("#jInst") && ($("#jInst").onchange = e => { const v = e.target.value; st.inst = v === "" ? null : +v; st.show = PAGE; st.open.clear(); render(); });
+    $("#jq") && ($("#jq").oninput = e => { st.jq = e.target.value; st.show = PAGE; clearTimeout(typing); typing = setTimeout(render, 300); });
     $("#pFilter").ontoggle = e => { st.filterOpen = e.target.open; };
     $("#pInst") && ($("#pInst").ontoggle = e => { st.instOpen = e.target.open; const t = e.target.querySelector(".tg"); t && (t.textContent = t.textContent.replace(/^(Lihat|Sembunyikan)/, e.target.open ? "Sembunyikan" : "Lihat")); });
     const togText = e => { const t = e.target.querySelector(".tg"); t && (t.textContent = t.textContent.replace(/^(Lihat|Sembunyikan)/, e.target.open ? "Sembunyikan" : "Lihat")); };
@@ -808,8 +1071,6 @@ footer p { margin: 0; }
     $("#pPro") && ($("#pPro").ontoggle = e => { st.proOpen = e.target.open; togText(e); });
     $("#lok").oninput =e => { st.lok = e.target.value; reset(); clearTimeout(typing); typing = setTimeout(render, 300); };
     $("#sort").onchange = e => { st.sort = e.target.value; st.show = PAGE; render(); };
-    $("#more") && ($("#more").onclick = () => { st.show += PAGE; render(); });
-    $("#unInst") && ($("#unInst").onclick = () => { st.inst = null; render(); });
     $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
     $("#proGo") && ($("#proGo").onclick = proLogin);
