@@ -169,6 +169,15 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .pl.gj { background: var(--ok-soft); color: var(--ok); }
 .pl.tj { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--line); }
 .pl.tj.tj-F { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-2); }
+.pl.fit { background: #efe4f6; color: #5a3778; }
+.kuis .kq { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
+.kuis .kq p { margin: 0 0 6px; font-size: 15px; }
+.kuis .kopt { display: flex; flex-wrap: wrap; gap: 6px; }
+.kuis .kres { display: flex; flex-direction: column; gap: 8px; }
+.kuis .kres p { margin: 0; }
+.kuis .ktype { font-size: 17px; }
+.kuis .krow { display: flex; flex-wrap: wrap; gap: 8px; }
+.kuis .ksrc { margin-top: 10px; font-size: 12.5px; }
 .pc { display: flex; flex-direction: column; gap: 4px; }
 .pc .lbl { font-size: 11.5px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -191,7 +200,33 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .b.ok { background: var(--ok-soft); color: var(--ok); }
 .b.gold { background: var(--gold-soft); color: var(--ink); }
 .b.radar { background: var(--info-soft); color: var(--info); }
-.b.new { background: var(--terra); color: var(--terra-ink); }
+.b.new { background: var(--terra); color: var(--terra-ink); font-weight: 700; letter-spacing: .02em; }
+/* Kabar formasi baru: label di baris paling atas kartu / kolom jabatan, supaya langsung terlihat */
+.b.chg { background: var(--gold); color: var(--gold-ink); font-weight: 700; }
+.nrow { display: flex; flex-wrap: wrap; gap: 5px; }
+.c-jab .nrow { margin-bottom: 4px; }
+.item.is-new { border-color: var(--terra); }
+/* Keterangan di atas daftar saat hanya formasi baru yang ditampilkan */
+.newbar { flex-basis: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  background: var(--gold-soft); border-left: 4px solid var(--terra); font-size: 14.5px; line-height: 1.45; }
+.newbar:focus { outline: none; }
+.newbar:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+.nb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.nb-row .fchip { background: var(--card); }
+/* Kilatan bingkai emas 1,5 dtk pada formasi baru setelah tombol "Tampilkan ... yang baru" diketuk */
+@keyframes flashRing {
+  0%, 35% { box-shadow: inset 4px 0 0 var(--gc, transparent), 0 0 0 4px var(--gold), var(--shadow); }
+  100% { box-shadow: inset 4px 0 0 var(--gc, transparent), 0 0 0 0 rgb(246 164 36 / 0), var(--shadow); }
+}
+@keyframes flashRow { 0%, 35% { background: var(--gold); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: no-preference) {
+  .item.flash { animation: flashRing 1.5s ease-out; }
+  .ft tr.flash > td { animation: flashRow 1.5s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item.flash { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .ft tr.flash > td { background: var(--gold-soft); }
+}
 /* kotak rasio di kanan kartu: angka oranye di atas coklat tua (kontras > 7:1) */
 .score { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 6px 10px; border-radius: 12px; background: var(--ink); color: var(--sand); text-align: center; }
 .score .rt { font: 800 20px var(--f-display); color: var(--gold); line-height: 1.1; }
@@ -246,6 +281,14 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .reco-item b { font: 700 14.5px var(--f-display); color: var(--terra); }
 .reco-item span { font-size: 14px; color: var(--ink-2); }
 .reco ol ul { margin: 4px 0 0; padding-left: 16px; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.reco ol.lapis { list-style: none; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 900px) { .reco ol.lapis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lp { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg, #fffaf2); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lp-tag { font: 800 12px var(--f-display); letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--sand); color: var(--ink); }
+.lp-incaran .lp-tag { background: var(--gold); }
+.lp-aman .lp-tag { background: var(--ok-soft); color: var(--ok); }
+.lp-why { margin: 0; font-size: 14px; color: var(--ink); }
+.lp .btn.sm { min-height: 40px; padding: 6px 14px; font-size: 14px; }
 .cmp-wrap { overflow-x: auto; }
 .cmp { border-collapse: collapse; font-size: 14px; min-width: 100%; }
 .cmp th, .cmp td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
@@ -525,6 +568,141 @@ footer p { margin: 0; }
     sort: "rasio", show: PAGE, open: new Set(), ready: saved.ready || {}, showStruck: false, saved: store.get("cf-saved") || [], saveMsg: "" };
   const persist = () => store.set("cf-ready", { age: st.age, ready: st.ready });
 
+  // ---------- Kuis gaya kerja (terinspirasi model minat kerja Holland/RIASEC; bukan tes psikologi resmi) ----------
+  const KT = {
+    R: { n: "Lapangan & Praktik", e: "🌿", d: "Kamu paling hidup saat bergerak, turun langsung, dan memegang hasil kerjamu: di lapangan, di alam, atau dengan alat dan mesin." },
+    I: { n: "Analisis & Riset", e: "🔍", d: "Kamu senang membongkar masalah, mencari pola, dan membuktikan sesuatu dengan data atau dokumen." },
+    A: { n: "Kreatif & Komunikasi", e: "✏️", d: "Kamu kuat merangkai kata dan ide: menulis, membuat materi, atau menyampaikan pesan supaya mudah dipahami." },
+    S: { n: "Melayani & Membimbing", e: "🤝", d: "Kamu merasa berguna saat membantu, mengajar, merawat, atau mendampingi orang lain." },
+    E: { n: "Memimpin & Meyakinkan", e: "🎯", d: "Kamu nyaman tampil, bernegosiasi, menegakkan aturan, dan berhadapan dengan banyak pihak." },
+    C: { n: "Teliti & Tertib", e: "🗂️", d: "Kamu andal di pekerjaan yang rapi, jelas langkahnya, dan butuh ketelitian: angka, arsip, aturan." },
+  };
+  const KQ = [
+    ["R", "Aku lebih semangat kerja di lapangan atau luar ruangan daripada seharian di depan laptop."],
+    ["I", "Aku senang mencari tahu kenapa sesuatu terjadi, lalu membuktikannya dengan data."],
+    ["A", "Aku suka menulis, merangkai kata, atau membuat materi (desain, video, presentasi)."],
+    ["S", "Aku senang menjelaskan sesuatu sampai orang lain benar-benar paham."],
+    ["E", "Aku nyaman bicara di depan banyak orang, membujuk, atau bernegosiasi."],
+    ["C", "Aku suka pekerjaan yang rapi dan jelas langkahnya: mengecek, mencatat, mengarsip."],
+    ["R", "Aku suka kerja pakai tangan: mengoperasikan alat atau mesin, merawat hewan atau tanaman."],
+    ["I", "Menganalisis angka, dokumen, atau kasus yang rumit itu menantang buatku, bukan melelahkan."],
+    ["A", "Aku lebih suka pekerjaan yang memberi ruang untuk ide baru daripada yang caranya sudah baku."],
+    ["S", "Membantu atau merawat orang yang sedang kesulitan bikin aku merasa berarti."],
+    ["E", "Aku berani berhadapan dengan orang yang melanggar aturan atau beda pendapat."],
+    ["C", "Aku teliti sama detail kecil, misalnya angka yang tidak cocok atau ejaan yang salah."],
+  ];
+  const KA = [["Nggak aku", 0], ["Lumayan", 1], ["Aku banget", 2]];
+  // jabatan -> profil (huruf pertama = tipe utama, bobot 2; berikutnya bobot 1). Urutan penting: yang spesifik dulu.
+  const JAB_RULES = [
+    [/polisi kehutanan|manggala agni|pengendali ekosistem hutan|pelatih dan perawat satwa/, "RE"],
+    [/kelasi|juru (mesin|minyak|mudi|masak)|mualim|masinis/, "RC"],
+    [/veteriner|pengendali organisme|pengawas (benih|bibit|alat dan mesin)|sumber daya air|akuakultur|kesehatan ikan|perikanan tangkap|ekosistem laut/, "RI"],
+    [/pengawas perikanan|asisten pengawas perikanan/, "RE"],
+    [/teknisi|elektromedis/, "RI"],
+    [/lalu lintas barang/, "CER"],
+    [/inspektur mutu|pengawas mutu|pembina mutu/, "ICR"],
+    [/pranata laboratorium/, "IRC"],
+    [/psikolog/, "SI"],
+    [/dokter gigi|terapis gigi|fisioterapis|perawat|bidan|penata anestesi/, "SI"],
+    [/dokter|fisikawan medis|nutrisionis/, "IS"],
+    [/apoteker/, "IC"],
+    [/perekam medis/, "CI"],
+    [/guru|dosen|widyaiswara|instruktur/, "SA"],
+    [/penyuluh hukum/, "SE"],
+    [/penyuluh/, "SR"],
+    [/konselor|asesor|pengembangan kompetensi/, "SI"],
+    [/sumber daya manusia/, "CS"],
+    [/hak asasi/, "SI"],
+    [/kewirausahaan/, "ES"],
+    [/hubungan masyarakat/, "AS"],
+    [/teknologi pembelajaran/, "AI"],
+    [/penerjemah|widyabasa/, "AC"],
+    [/perancang peraturan|penyusun materi hukum/, "ICA"],
+    [/dokumentalis|pustakawan|perpustakaan|arsiparis/, "CS"],
+    [/jaksa/, "EI"],
+    [/kanselerai|informasi diplomatik/, "CE"],
+    [/diplomat|kerja sama/, "ES"],
+    [/keprotokolan/, "ESC"],
+    [/pengawas koperasi/, "ECI"],
+    [/pengadaan barang/, "CE"],
+    [/perizinan/, "CS"],
+    [/analis pasar|pengusahaan jasa|penata kelola kelautan/, "EI"],
+    [/penanganan perkara/, "CE"],
+    [/sandiman|pranata komputer|sistem dan teknologi informasi|informatika/, "IC"],
+    [/statistisi|data ilmiah|perekayasa|pemanfaatan ilmu|paten|merek|desain industri|varietas|kekayaan intelektual/, "IC"],
+    [/auditor|pemeriksa/, "IC"],
+    [/analis (kebijakan)|perencana/, "IE"],
+    [/anggaran|keuangan|pranata keuangan/, "CI"],
+    [/pengadministrasi|pengolah data|penata laksana barang|penelaah teknis/, "CI"],
+    [/analis perkara|analis hukum|standardisasi/, "IC"],
+    [/prasarana dan sarana/, "IR"],
+    [/analis/, "IC"], [/pengawas/, "RC"], [/teknis|penata|pengelola/, "CE"],
+  ];
+  const profCache = new Map();
+  function jabProfile(jab) {
+    if (profCache.has(jab)) return profCache.get(jab);
+    const j = jab.toLowerCase(), hit = JAB_RULES.find(([re]) => re.test(j));
+    const code = hit ? hit[1] : "CS", p = { code };
+    [...code].forEach((k, i) => p[k] = (p[k] || 0) + (i === 0 ? 2 : 1));
+    profCache.set(jab, p); return p;
+  }
+  const kuis = Object.assign({ a: {}, open: false }, store.get("cf-kuis") || {});
+  const kuisSave = () => store.set("cf-kuis", { a: kuis.a });
+  const kuisDone = () => KQ.every((_, i) => kuis.a[i] != null);
+  function kuisScore() {
+    const s = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+    KQ.forEach(([k], i) => s[k] += kuis.a[i] || 0);
+    return s;  // tiap tipe 0..4
+  }
+  const kuisTop = () => { const s = kuisScore(); return Object.keys(s).sort((a, b) => s[b] - s[a]).slice(0, 2); };
+  // 0..1: seberapa cocok profil jabatan dengan jawabanmu
+  function fit(r) {
+    if (!kuisDone()) return null;
+    const s = kuisScore(), p = jabProfile(r.jab);
+    let tot = 0, w = 0; for (const k in KT) if (p[k]) { tot += p[k] * s[k]; w += p[k]; }
+    return tot / (w * 4);
+  }
+  const fitLevel = f => f == null ? "" : f >= 0.75 ? "hi" : f >= 0.5 ? "mid" : "lo";
+  const fitRank = r => ({ hi: 2, mid: 1 })[fitLevel(fit(r))] || 0;
+  const fitPill = r => { const l = fitLevel(fit(r)); return l === "hi" ? `<span class="pl fit" title="Cocok dengan hasil kuis gaya kerjamu">✦ Cocok gayamu</span>` : ""; };
+  function kuisBox(list) {
+    const done = kuisDone(), n = KQ.filter((_, i) => kuis.a[i] != null).length;
+    const head = `<summary><h2>Kuis gaya kerja</h2><span class="tog">${done ? "selesai" : `${n}/${KQ.length}`}</span></summary>`;
+    let body;
+    if (done && !kuis.edit) {
+      const [t1, t2] = kuisTop(), cocok = list.filter(r => fitLevel(fit(r)) === "hi").length;
+      body = `<div class="kres"><p class="ktype">${KT[t1].e} <b>${KT[t1].n}</b> + ${KT[t2].e} <b>${KT[t2].n}</b></p>
+        <p>${KT[t1].d}</p>
+        <p class="hint">${cocok ? `<b>${fmt(cocok)} formasi</b> di daftarmu cocok dengan gayamu dan diberi tanda <span class="pl fit">✦ Cocok gayamu</span>.` : "Belum ada formasi di daftarmu yang sangat cocok. Coba lepas saringan, atau lihat yang ditandai cocok di jurusan lain."}</p>
+        <div class="krow"><button class="btn primary" type="button" data-kuis="sort">${st.sort === "cocok" ? "✓ Diurutkan dari yang paling cocok" : "Urutkan dari yang paling cocok"}</button>
+        <button class="btn ghost" type="button" data-kuis="edit">Ulangi kuis</button></div></div>`;
+    } else {
+      body = `<p class="hint">12 pertanyaan, ±1 menit. Jawab sesuai dirimu, bukan yang “seharusnya”. Hasilnya menandai formasi yang tugasnya cocok dengan gaya kerjamu.</p>
+        <ol class="kq">${KQ.map(([, q], i) => `<li><p>${q}</p><div class="kopt" role="group">${KA.map(([l, v]) =>
+          `<button type="button" class="chip" data-ka="${i}:${v}" aria-pressed="${kuis.a[i] === v}">${l}</button>`).join("")}</div></li>`).join("")}</ol>
+        ${done ? `<button class="btn primary" type="button" data-kuis="show">Lihat hasilnya</button>` : `<p class="hint">Tinggal ${KQ.length - n} pertanyaan lagi.</p>`}`;
+    }
+    return `<details class="panel kuis" id="pKuis" ${kuis.open ? "open" : ""}>${head}${body}
+      <p class="hint ksrc">Kuis minat kerja sederhana buatan @asn.motion, terinspirasi teori minat kerja Holland (RIASEC). Bukan tes psikologi resmi dan bukan bagian seleksi CPNS. Kecocokan dinilai dari nama jabatan, jadi tetap baca tugasnya di detail formasi. Jawabanmu hanya tersimpan di HP-mu.</p></details>`;
+  }
+  function kuisBind() {
+    const p = $("#pKuis"); if (!p) return;
+    p.ontoggle = () => { kuis.open = p.open; };
+    $$("[data-ka]").forEach(b => b.onclick = () => {
+      const [i, v] = b.dataset.ka.split(":").map(Number); kuis.a[i] = v; kuisSave();
+      if (kuisDone() && !kuis.edit) st.sort = "cocok";
+      render();
+    });
+    $$("[data-kuis]").forEach(b => b.onclick = () => {
+      const k = b.dataset.kuis;
+      if (k === "edit") { kuis.edit = true; }
+      if (k === "show") { kuis.edit = false; st.sort = "cocok"; }
+      if (k === "sort") { st.sort = st.sort === "cocok" ? "rasio" : "cocok"; }
+      st.show = PAGE; render();
+    });
+  }
+
+
   // Di web: ambil data-formasi.json. Kalau dibuka langsung dari folder (file://), browser melarang fetch,
   // jadi pakai salinan data-formasi.js lewat tag <script>.
   const loadScript = () => new Promise((ok, fail) => {
@@ -653,6 +831,8 @@ footer p { margin: 0; }
   function sortList(list) {
     const by = {
       rasio: (a, b) => (b.ratio ?? -1) - (a.ratio ?? -1) || b.q - a.q,
+      // kelompok kecocokan dulu (sangat cocok > cocok > kurang), di dalam kelompok tetap rasio terbesar
+      cocok: (a, b) => fitRank(b) - fitRank(a) || (b.ratio ?? -1) - (a.ratio ?? -1) || b.q - a.q,
       kuota: (a, b) => b.q - a.q || (b.ratio ?? -1) - (a.ratio ?? -1),
       gaji: (a, b) => (b.gmax ?? 0) - (a.gmax ?? 0) || b.q - a.q,
       syarat: (a, b) => extraCount(a) - extraCount(b) || (b.ratio ?? -1) - (a.ratio ?? -1),
@@ -701,6 +881,7 @@ footer p { margin: 0; }
       ${jel ? jelajahBox() : ""}
       ${st.example && !jel ? `<div class="note"><p>Contoh untuk <b>${esc(D.prodi[st.prodi])}</b>. Ganti dengan jurusanmu di kolom pencarian.</p></div>` : ""}
       ${newsBox(newHere)}
+      ${kuisBox(ok)}
       ${P && P.watchBox && !jel ? P.watchBox(all) : ""}
 
       ${P ? P.readyPanel({ questions, needCount, answered }) : ""}
@@ -717,7 +898,7 @@ footer p { margin: 0; }
           <input class="inp lok" id="lok" type="search" placeholder="contoh: Sumatera, Papua, Jakarta" value="${esc(st.lok)}"></div>
         <div class="frow"><label class="k" for="sort">Urutkan</label>
           <select class="inp" id="sort">
-            ${[["rasio","Rasio terbesar"],["kuota","Kuota terbanyak"],["gaji","Penghasilan tertinggi"],["syarat","Syarat paling sedikit"]].map(([v,l]) => `<option value="${v}" ${st.sort===v?"selected":""}>${l}</option>`).join("")}
+            ${[...(kuisDone() ? [["cocok","Paling cocok (kuis gaya kerja)"]] : []),["rasio","Rasio terbesar"],["kuota","Kuota terbanyak"],["gaji","Penghasilan tertinggi"],["syarat","Syarat paling sedikit"]].map(([v,l]) => `<option value="${v}" ${st.sort===v?"selected":""}>${l}</option>`).join("")}
           </select></div>
       </details>
 
@@ -749,12 +930,24 @@ footer p { margin: 0; }
       </section>
       ${P ? "" : proTeaser()}`;
 
+    // Keterangan di atas daftar saat hanya formasi baru yang ditampilkan (dihitung setelah #side, karena watchBox Pro menyiapkan tanda "baru untukmu")
+    const watchOn = !!(st.onlyWatch && P && !jel);
+    const watchN = watchOn && P.isWatchNew ? all.filter(r => P.isWatchNew(r)).length : 0;
+    const watchSince = watchOn && P.watchSince ? P.watchSince() : "";
+    const hiddenTxt = n => n > 0 ? ` <span class="hint">${fmt(n)} lainnya tersembunyi oleh saringanmu.</span>` : "";
+    const closeBtn = k => `<button type="button" class="fchip" data-clr="${k}">Tampilkan semua <span aria-hidden="true">✕</span></button>`;
+    const newBar = [
+      st.onlyNew ? `<span>Menampilkan <b class="num">${fmt(visible.length)}</b> formasi baru atau kuota berubah${D.meta.banding ? ` sejak ${esc(D.meta.banding)}` : ""}.${hiddenTxt(newHere - visible.length)}</span>${closeBtn("new")}` : "",
+      watchOn ? `<span>Menampilkan <b class="num">${fmt(visible.length)}</b> formasi baru untukmu${watchSince ? ` sejak ${esc(watchSince)}` : ""}.${hiddenTxt(watchN - visible.length)}</span>${closeBtn("watch")}` : "",
+    ].filter(Boolean);
+
     $("#app").innerHTML = `
       ${P ? (jel ? "" : P.recoBox(ok)) + P.compareBox() : ""}
 
       <section class="list-wrap" id="listTop" aria-label="${jel ? "Jelajah formasi per instansi" : "Peringkat formasi"}">
         <div class="list-head">
-          <h2>${jel ? `Jelajah formasi · ${st.inst !== null ? esc(D.inst[st.inst]) : "semua instansi"}` : `Peringkat formasi untuk <span class="pfx">${esc(D.prodi[st.prodi])}</span>`}${st.onlyNew ? " · baru" : ""}</h2>
+          <h2>${jel ? `Jelajah formasi · ${st.inst !== null ? esc(D.inst[st.inst]) : "semua instansi"}` : `Peringkat formasi untuk <span class="pfx">${esc(D.prodi[st.prodi])}</span>`}${st.onlyNew || watchOn ? " · baru" : ""}</h2>
+          ${newBar.length ? `<div class="newbar" id="newBar" role="status" tabindex="-1">${newBar.map(x => `<div class="nb-row">${x}</div>`).join("")}</div>` : ""}
           ${jel
             ? `<p class="hint">Semua formasi ditampilkan <b>tanpa melihat jurusan</b>. Pastikan jurusanmu ada di kolom prodi sebelum melamar. <button class="linkbtn" type="button" data-mode="jurusan">Kembali cari per jurusan</button></p>`
             : `<p class="hint">Daftar ini disusun dari <b>jurusan</b> yang kamu pilih. Mau lihat semua formasi satu instansi tanpa jurusan? <button class="linkbtn" type="button" data-mode="jelajah">Jelajah per instansi</button></p>`}
@@ -769,7 +962,7 @@ footer p { margin: 0; }
       </section>
       ${jel ? "" : guruNote()}`;
     bind();
-    if (focusId && $("#" + focusId)) { const el = $("#" + focusId); el.focus(); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} }
+    if (focusId && $("#" + focusId)) { const el = $("#" + focusId); el.focus({ preventScroll: true }); try { if (selStart != null) el.setSelectionRange(selStart, selStart); } catch {} }
   }
 
 
@@ -781,7 +974,8 @@ footer p { margin: 0; }
   }
   function activatePro() {
     P = window.ProExt({ D, rows, st, $, $$, esc, fmt, ratioFmt, juta, slug, READY, JF_LABEL, store, render, persist, PAGE,
-      api: PRO_API, token: () => store.get("cf-tok") });
+      api: PRO_API, token: () => store.get("cf-tok"), goList, flagRow: true,
+      kuis: { fit, done: kuisDone, top: kuisTop, KT } });
     render();
   }
   function loadPro(tok) {
@@ -816,7 +1010,7 @@ footer p { margin: 0; }
     const f = [
       ["Cek kesiapanku", "Formasi yang belum bisa kamu lamar (usia, TOEFL, STR, dll.) dicoret otomatis, lengkap dengan alasannya"],
       ["3 formasi terbaik untukmu", "Rekomendasi dari jurusan, usia, syarat yang kamu punya, dan lokasi yang kamu mau"],
-      ["Radar minat", "Lihat berapa pengguna lain yang juga melirik formasi yang sama, biar nggak ikut berdesakan"],
+      ["Radar minat", "Simpan formasi incaranmu, lalu lihat berapa pengguna Pro lain yang mengincar formasi yang sama. Makin ramai, makin ketat"],
       ["Kabar formasi baru", "Dikabari saat ada formasi baru untuk jurusanmu"],
       ["Simpan & bandingkan", "Bandingkan 3 formasi berdampingan, lalu unduh Rencana Formasi-ku (Excel)"],
     ];
@@ -847,7 +1041,7 @@ footer p { margin: 0; }
     if (!m.banding) return `<div class="news"><p><b>Baru hari ini:</b> fitur ini mulai aktif setelah data diambil ulang. Nanti di sini muncul formasi dan instansi yang baru tayang di SSCASN.</p></div>`;
     if (!m.baru && !m.berubah && !m.hilang) return `<div class="news"><p><b>Belum ada perubahan</b> sejak ${esc(m.banding)}.</p></div>`;
     return `<div class="news"><p><b>Sejak ${esc(m.banding)}:</b> ${fmt(m.baru)} formasi baru${m.berubah ? ` · ${fmt(m.berubah)} kuota berubah` : ""}${m.hilang ? ` · ${fmt(m.hilang)} formasi hilang` : ""}${m.instansi_baru.length ? `<br>Instansi baru: <b>${m.instansi_baru.map(esc).join(", ")}</b>` : ""}</p>
-      ${newHere ? `<div><button class="chip" id="onlyNew" aria-pressed="${st.onlyNew}">Tampilkan ${fmt(newHere)} yang baru${st.mode === "jelajah" ? "" : " untuk jurusanmu"}</button></div>` : `<p class="hint">Belum ada yang baru ${st.mode === "jelajah" ? "di pilihan ini" : "untuk jurusan ini"}.</p>`}</div>`;
+      ${newHere ? `<div><button class="chip" id="onlyNew" type="button">${st.onlyNew ? "Tampilkan semua formasi" : `Tampilkan ${fmt(newHere)} yang baru${st.mode === "jelajah" ? "" : " untuk jurusanmu"}`}</button></div>` : `<p class="hint">Belum ada yang baru ${st.mode === "jelajah" ? "di pilihan ini" : "untuk jurusan ini"}.</p>`}</div>`;
   }
 
   // ---------- potongan tampilan daftar (kartu HP & tabel layar lebar) ----------
@@ -860,10 +1054,17 @@ footer p { margin: 0; }
   const ratioHtml = r => r.ratio == null
     ? `<span class="rt-na">${r.openAll ? "Semua jurusan" : "–"}</span><small>${r.openAll ? "tanpa rasio" : "prodi tak tertulis"}</small>`
     : `<b class="rt num">${ratioFmt(r.ratio)}</b><small>rasio</small>`;
-  // label Baru, perubahan kuota, simpan, radar (tampil di kartu & di kolom jabatan)
-  const tagBadges = r => [
+  // Kabar formasi baru: label Baru / Kuota berubah / Baru untukmu (Pro) di baris paling atas kartu & kolom jabatan
+  const watchNew = r => st.mode !== "jelajah" && !!(P && P.isWatchNew && P.isWatchNew(r));
+  const isFresh = r => r.isNew || r.qOld >= 0 || watchNew(r);
+  const newFlag = r => [
     r.isNew ? `<span class="b new">Baru</span>` : "",
-    r.qOld >= 0 ? `<span class="b new">Kuota ${fmt(r.qOld)} → ${fmt(r.q)}</span>` : "",
+    r.qOld >= 0 ? `<span class="b chg">Kuota berubah: ${fmt(r.qOld)} → ${fmt(r.q)}</span>` : "",
+    !r.isNew && r.qOld < 0 && watchNew(r) ? `<span class="b new">Baru untukmu</span>` : "",
+  ].join("");
+  const newRow = r => { const f = newFlag(r); return f ? `<span class="nrow">${f}</span>` : ""; };
+  // label simpan & radar (tampil di kartu & di kolom jabatan)
+  const tagBadges = r => [
     P && P.isSaved(r) ? `<span class="b gold">★ Disimpan</span>` : "",
     P && P.radarBadge ? P.radarBadge(r) : "",
   ].join("");
@@ -879,13 +1080,13 @@ footer p { margin: 0; }
     const ps = prodiMineFirst(r), MAXC = 3;
     const badges = tagBadges(r) + (r.peng !== "CPNS" ? `<span class="b pppk">${esc(r.peng)}</span>` : "") + syBadges(r)
       + (r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "");
-    return `<article class="item g-${instInfo(r.inst).g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}">
+    return `<article class="item g-${instInfo(r.inst).g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}${isFresh(r) ? " is-new" : ""}">
       <button type="button" data-open="${r.id}" aria-expanded="${open}">
         <span class="c-top"><span class="t">
-            <span class="c-inst"><span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
+            ${newRow(r)}<span class="c-inst"><span class="rank num">${struck ? "✕" : "#" + (k + 1)}</span>${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
             <h3>${esc(r.jab)}</h3></span>
           <span class="score">${ratioHtml(r)}</span></span>
-        <span class="pills"><span class="pl kq num">${fmt(r.q)} kursi</span><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${gajiTxt(r) ? `<span class="pl gj num">${gajiTxt(r)}</span>` : ""}</span>
+        <span class="pills"><span class="pl kq num">${fmt(r.q)} kursi</span><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${fitPill(r)}${gajiTxt(r) ? `<span class="pl gj num">${gajiTxt(r)}</span>` : ""}</span>
         ${r.n ? `<span class="pc"><span class="lbl">Prodi yang diterima (${fmt(r.n)})</span><span class="chips">${ps.slice(0, MAXC).map(p => `<span${isMine(r, p) ? ' class="me"' : ""}>${esc(D.prodi[p])}</span>`).join("")}${ps.length > MAXC ? `<span class="more">+${fmt(ps.length - MAXC)} lainnya</span>` : ""}</span></span>` : ""}
         <span class="lokl">${PIN}<span>${esc(r.lok.split(" | ").join(" › "))}</span></span>
         ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
@@ -905,14 +1106,14 @@ footer p { margin: 0; }
   function trow(r, k) {
     const open = st.open.has(r.id), struck = r.why.length > 0, ex = extraTotal(r);
     const g = instInfo(r.inst).g, lp = r.lok.split(" | ");
-    return `<tr class="fr g-${g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}" data-tr="${r.id}">
+    return `<tr class="fr g-${g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}${isFresh(r) ? " is-new" : ""}" data-tr="${r.id}">
         <td class="c-no"><span class="rk num">${struck ? "✕" : fmt(k + 1)}</span></td>
-        <td class="c-jab"><button type="button" class="jb" data-open="${r.id}" aria-expanded="${open}"><span class="jb-n">${esc(r.jab)}</span></button>
+        <td class="c-jab">${newRow(r)}<button type="button" class="jb" data-open="${r.id}" aria-expanded="${open}"><span class="jb-n">${esc(r.jab)}</span></button>
           <span class="jb-i">${icoHtml(r.inst, "sm")}<span>${esc(D.inst[r.inst])}</span></span>
           <span class="lok-in">${PIN}<span>${esc(lp[lp.length - 1])}</span></span>
           ${struck ? `<span class="why">Dicoret: ${esc(r.why.join(", "))}</span>` : ""}
           <span class="badges">${tagBadges(r)}</span></td>
-        <td class="c-kursi"><b class="kq num">${fmt(r.q)}</b><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${r.peng !== "CPNS" ? ` <span class="b pppk">${esc(r.peng)}</span>` : ""}</td>
+        <td class="c-kursi"><b class="kq num">${fmt(r.q)}</b><span class="pl ${r.jf === "UMUM" ? "um" : "kh"}">${jfShort(r)}</span>${tjPill(r)}${fitPill(r)}${r.peng !== "CPNS" ? ` <span class="b pppk">${esc(r.peng)}</span>` : ""}</td>
         <td class="c-prodi">${prodiCell(r)}</td>
         <td class="c-rasio">${ratioHtml(r)}</td>
         <td class="c-lok">${esc(lp.join(" › "))}</td>
@@ -950,7 +1151,7 @@ footer p { margin: 0; }
     if (!(st.jf.size === 1 && st.jf.has("UMUM"))) c.push(["jf", `Formasi: ${st.jf.size ? [...st.jf].map(k => esc(JF_LABEL[k] || k)).join(", ") : "semua"}`]);
     if (st.tj !== "all") c.push(["tj", `Jabatan: ${TJ_LABEL[st.tj]}`]);
     if (st.lok.trim()) c.push(["lok", `Lokasi: “${esc(st.lok.trim())}”`]);
-    if (st.onlyNew) c.push(["new", "Hanya yang baru"]);
+    // "hanya yang baru" tidak dijadikan chip: sudah ada keterangan khusus (#newBar) di atas daftar
     if (!c.length) return "";
     return `<div class="active" role="group" aria-label="Saringan aktif"><span class="k">Saringan aktif:</span>
       ${c.map(([k, l]) => `<button type="button" class="fchip" data-clr="${k}" aria-label="Lepas saringan ${l}">${l} <span aria-hidden="true">✕</span></button>`).join("")}
@@ -1043,7 +1244,20 @@ footer p { margin: 0; }
     render();
     if (jump && !was) { const el = $(`#app tr[data-tr="${id}"], #app .item [data-open="${id}"]`); el && el.scrollIntoView({ block: "center" }); }
   }
+  // Setelah menampilkan formasi baru: gulir ke awal daftar (halus, kecuali pengguna memilih kurangi gerakan),
+  // fokus ke keterangan #newBar (dibacakan pembaca layar), lalu formasi baru disorot bingkai emas 1,5 dtk. Dipakai juga oleh pro.js.
+  let flashT;
+  function goList() {
+    const top = $("#listTop"); if (!top) return;
+    const calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    top.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    const bar = $("#newBar"); bar && bar.focus({ preventScroll: true });
+    $$("#app .is-new").forEach(el => el.classList.add("flash"));
+    clearTimeout(flashT);
+    flashT = setTimeout(() => $$("#app .flash").forEach(el => el.classList.remove("flash")), 1600);
+  }
   function bind() {
+    kuisBind();
     // di mode Jelajah, instansi adalah pilihan utama, jadi tidak ikut terhapus saat saringan lain diubah
     const reset = () => { if (st.mode !== "jelajah") st.inst = null; st.show = PAGE; };
     $$("[data-peng]").forEach(b => b.onclick = () => { st.peng = b.dataset.peng; reset(); render(); });
@@ -1074,6 +1288,7 @@ footer p { margin: 0; }
       if (all || k === "lok") st.lok = "";
       if (all || k === "tj") st.tj = "all";
       if (all || k === "new") st.onlyNew = false;
+      if (all || k === "watch") st.onlyWatch = false;
       st.show = PAGE; render();
     });
     $("#jInst") && ($("#jInst").onchange = e => { const v = e.target.value; st.inst = v === "" ? null : +v; st.show = PAGE; st.open.clear(); render(); });
@@ -1085,7 +1300,7 @@ footer p { margin: 0; }
     $("#pPro") && ($("#pPro").ontoggle = e => { st.proOpen = e.target.open; togText(e); });
     $("#lok").oninput =e => { st.lok = e.target.value; reset(); clearTimeout(typing); typing = setTimeout(render, 300); };
     $("#sort").onchange = e => { st.sort = e.target.value; st.show = PAGE; render(); };
-    $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); });
+    $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); if (st.onlyNew) goList(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
     $("#proGo") && ($("#proGo").onclick = proLogin);
     P && P.bind();
