@@ -768,6 +768,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   const icoHtml = (i, cls = "") => `<span class="ico${cls ? " " + cls : ""}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[instInfo(i).ic]}</svg></span>`;
   const isWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
   // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
+  // false selama Fase 2 (pra-peluncuran): pesan "belum terdaftar" diganti ajakan daftar tunggu. Ubah ke true saat Fase 3 (jualan) dimulai.
+  const PRO_OPEN = false;
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -1456,6 +1458,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     try {
       const r = await fetch(PRO_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 404 && !PRO_OPEN) throw new Error("Formasi Pro segera hadir dan belum dibuka. Komen PRO di postingan terbaru @asn.motion atau kirim DM supaya kamu masuk daftar tunggu.");
       if (!r.ok) throw new Error(j.error || "Gagal masuk. Coba lagi sebentar.");
       store.set("cf-tok", j.token);
       await loadPro(j.token);
@@ -1475,12 +1478,12 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     // Ringkas: daftar fitur dilipat (di HP tertutup, di layar lebar terbuka) supaya tidak menutupi hasil utama.
     const featOpen = st.proOpen ?? isWide();
     return `<section class="pro" aria-label="Formasi Pro">
-      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="hint">segera hadir, khusus follower @asn.motion</span></div>
+      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "khusus follower @asn.motion" : "Segera hadir"}</span></div>
       <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
       <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
       <div class="pro-login"><label class="lbl" for="proId">Sudah punya akses Pro?</label>
         <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" placeholder="email terdaftar / kode akses"><button class="btn primary" id="proGo" type="button">Masuk Pro</button></div>
-        <p class="hint" id="proMsg">Follow @asn.motion supaya kamu tahu saat Formasi Pro dibuka.</p></div>
+        <p class="hint" id="proMsg">${PRO_OPEN ? "Isi email yang kamu pakai saat mendaftar Pro, atau kode aksesmu." : "Follow @asn.motion dan komen PRO di postingan terbarunya supaya kamu masuk daftar tunggu."}</p></div>
     </section>`;
   }
 
@@ -1659,7 +1662,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       ${parts.map(([t, n], i) => `<div class="sb"><b>${esc(t)} · ${n} butir</b>
         ${i === 0 && first ? `<ol><li>${esc(first)}</li></ol>${n > 1 ? `<p class="lock">${lockIc}<span>${n - 1} butir lainnya</span></p>` : ""}`
           : `<p class="lock">${lockIc}<span>${n} butir</span></p>`}</div>`).join("")}
-      <div class="box" style="margin-top:8px"><span><b>${total} butir materi</b> untuk jabatan ini. Daftar lengkapnya ada di Formasi Pro, dan ikut tercetak di Rencana Daftar-ku supaya kamu tahu apa yang harus dipelajari setelah SKD.</span></div>
+      <div class="box" style="margin-top:8px"><span><b>${total} butir materi</b> untuk jabatan ini. Daftar lengkapnya ada di Formasi Pro${PRO_OPEN ? "" : " (segera hadir)"}, dan ikut tercetak di Rencana Daftar-ku supaya kamu tahu apa yang harus dipelajari setelah SKD.</span></div>
       ${skbSrc()}</div>`;
   }
 
