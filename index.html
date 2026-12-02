@@ -118,6 +118,8 @@ h1 em { font-style: normal; color: var(--terra); }
 .inp:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 .inp.age { width: 80px; } .inp.lok { flex: 1; min-width: 140px; }
 .inp.prov { flex: 1; min-width: 180px; } .provt { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+.pro-out { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border: 1px dashed var(--line, #DEC69E); border-radius: 14px; font-size: 14px; color: var(--ink-2); }
+.pro-out .linkbtn { margin-left: auto; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .soon-l { margin: 8px 0 12px; padding-left: 20px; } .soon-l li { margin: 4px 0; }
 .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; cursor: pointer; } .chk input { margin-top: 3px; }
@@ -1292,7 +1294,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     $("#s2x").innerHTML = `<div class="s2-grid${P ? " two" : ""}">${kuisCard(ok)}${P ? readyCard(answered, questions.length + 1, struck.length) : ""}</div>`;
     // Langkah 4 dibuat lebih dulu sebagai teks: watchBox Pro menyiapkan tanda "baru untukmu" yang dipakai daftar di Langkah 3.
     const s4 = P
-      ? `${P.compareBox()}${!jel && !st.saved.length ? planCard() : ""}${!jel && P.watchBox ? P.watchBox(all) : ""}`
+      ? `${P.compareBox()}${!jel && !st.saved.length ? planCard() : ""}${!jel && P.watchBox ? P.watchBox(all) : ""}${proOutBox()}`
       : `${shareCard()}${proTeaser()}`;
 
     // Langkah 3 (di atas daftar): catatan contoh, ringkasan angka, sebaran per instansi (dilipat), unduh Excel (Pro)
@@ -1510,6 +1512,23 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     } catch (e) { msg.textContent = e.message; btn.disabled = false; }
   }
 
+  // status Pro + tombol keluar (mis. HP dipakai bersama, atau untuk mengetes tampilan versi gratis)
+  function proOutBox() {
+    return `<div class="pro-out"><span class="pro-badge">PRO</span><span>Formasi Pro aktif di perangkat ini.</span>
+      <button class="linkbtn" type="button" id="proOut">Keluar Pro</button></div>`;
+  }
+  function proLogout() {
+    if (!confirmOut()) return;
+    store.set("cf-tok", null);
+    location.reload();
+  }
+  function confirmOut() {
+    const b = $("#proOut");
+    if (b.dataset.sure) return true;  // ketukan kedua = yakin (tanpa dialog bawaan browser)
+    b.dataset.sure = "1"; b.textContent = "Yakin keluar? Ketuk lagi";
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "Keluar Pro"; } }, 4000);
+    return false;
+  }
   function proTeaser() {
     const f = [
       ["Cek kesiapanku", "Formasi yang belum bisa kamu lamar (usia, TOEFL, STR, dll.) dicoret otomatis, lengkap dengan alasannya"],
@@ -1861,6 +1880,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); if (st.onlyNew) goList(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
     $("#proGo") && ($("#proGo").onclick = proLogin);
+    $("#proOut") && ($("#proOut").onclick = proLogout);
     P && P.bind();
   }
 
