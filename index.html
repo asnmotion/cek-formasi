@@ -118,6 +118,8 @@ h1 em { font-style: normal; color: var(--terra); }
 .inp:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 .inp.age { width: 80px; } .inp.lok { flex: 1; min-width: 140px; }
 .inp.prov { flex: 1; min-width: 180px; } .provt { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.soon-l { margin: 8px 0 12px; padding-left: 20px; } .soon-l li { margin: 4px 0; }
 .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; cursor: pointer; } .chk input { margin-top: 3px; }
 select.inp { padding: 8px 12px; max-width: 100%; }
 .ready { display: flex; flex-direction: column; gap: 8px; }
@@ -1373,6 +1375,15 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
           : struck.length ? `<b class="num">${fmt(struck.length)} formasi dicoret</b> dari daftarmu sejauh ini.` : "Belum ada formasi yang dicoret."}</span><span class="num">${answered}/${questions.length + 1} dijawab</span></p>
         ${P.readyPanel({ questions, needCount, answered })}`,
         `<button class="btn primary" type="button" data-dlg-done="list">Selesai, lihat ${fmt(ok.length)} formasi</button>`, true);
+    } else if (ui.dlg === "soon") {
+      dlgSet("Formasi Pro segera hadir", `<div class="soon">
+        <p><b>Formasi Pro belum dibuka.</b> Aku (Mail) lagi merapikannya supaya benar-benar membantu kamu memilih formasi.</p>
+        <ul class="soon-l"><li>Formasi yang belum bisa kamu lamar dicoret otomatis, lengkap dengan alasannya</li>
+          <li>3 pilihan formasi: Incaran, Seimbang, Aman</li>
+          <li>Rencana Daftar-ku + checklist materi SKB per formasi</li></ul>
+        <div class="box"><span><b>Mau dikabari duluan?</b> Komen <b>PRO</b> di postingan terbaru @asn.motion atau kirim DM. Kamu masuk daftar tunggu.</span></div>
+        <p class="hint">Sudah dapat akses uji dari admin? Tutup pesan ini, isi email atau kode aksesmu, lalu tekan Masuk Pro lagi.</p></div>`,
+        `<a class="btn primary" href="https://www.instagram.com/asn.motion/" target="_blank" rel="noopener">Buka @asn.motion</a><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
     } else if (ui.dlg === "filter") {
       let pc = null;
       if (provOn) {  // jumlah formasi per provinsi dengan saringan lain tetap berlaku
@@ -1485,13 +1496,13 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   }
   async function proLogin() {
     const id = ($("#proId").value || "").trim(), msg = $("#proMsg"), btn = $("#proGo");
-    if (!id) { msg.textContent = "Isi email yang terdaftar di Formasi Pro, atau kode aksesmu."; return; }
+    if (!id) { if (!PRO_OPEN) { openDlg("soon"); return; } msg.textContent = "Isi email yang terdaftar di Formasi Pro, atau kode aksesmu."; return; }
     if (!PRO_API) { msg.textContent = "Formasi Pro belum dibuka. Pantau info di @asn.motion."; return; }
     btn.disabled = true; msg.textContent = "Memeriksa...";
     try {
       const r = await fetch(PRO_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 404 && !PRO_OPEN) throw new Error("Formasi Pro segera hadir dan belum dibuka. Komen PRO di postingan terbaru @asn.motion atau kirim DM supaya kamu masuk daftar tunggu.");
+      if (r.status === 404 && !PRO_OPEN) { btn.disabled = false; msg.textContent = "Formasi Pro segera hadir. Komen PRO di postingan terbaru @asn.motion untuk masuk daftar tunggu."; openDlg("soon"); return; }
       if (!r.ok) throw new Error(j.error || "Gagal masuk. Coba lagi sebentar.");
       store.set("cf-tok", j.token);
       await loadPro(j.token);
