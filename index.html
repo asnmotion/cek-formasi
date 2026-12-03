@@ -1150,10 +1150,10 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     D.prodi.forEach((p, i) => { const m = p.match(/^(\S+) SEMUA JURUSAN$/); if (m) D.allIdx[m[1]] = i; });
     prodiCount = new Array(D.prodi.length).fill(0);
     rows.forEach(r => r.ps.forEach(p => prodiCount[p]++));
-    prodiOrder = D.prodi.map((p, i) => i).filter(i => !/SEMUA JURUSAN$/.test(D.prodi[i]));
+    prodiOrder = D.prodi.map((p, i) => i);   // termasuk "S-1 SEMUA JURUSAN" dkk. supaya bisa dicari sendiri
     slugToProdi = Object.fromEntries(prodiOrder.map(i => [slug(D.prodi[i]), i]));
     // tampilan saja: 6 jurusan dengan formasi terbanyak, jadi contoh chip di Langkah 1
-    popular = prodiOrder.slice().sort((a, b) => prodiCount[b] - prodiCount[a]).slice(0, 6);
+    popular = prodiOrder.filter(i => !isAllJ(i)).sort((a, b) => prodiCount[b] - prodiCount[a]).slice(0, 6);
     gajiSorted = rows.filter(r => r.gmax).map(r => r.gmax).sort((a, b) => a - b);
     // deskripsi terpanjang untuk tiap nama jabatan, dipakai kalau deskripsi formasi kosong/pendek
     jdBest = {};
@@ -1203,6 +1203,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   function markActive() { sugg.querySelectorAll("button").forEach((b, k) => b.setAttribute("aria-selected", k === active)); const el = sugg.querySelector(`#o${active}`); el && el.scrollIntoView({ block: "nearest" }); }
   function closeSugg() { sugg.hidden = true; q.setAttribute("aria-expanded", "false"); }
 
+  const isAllJ = i => /SEMUA JURUSAN$/.test(D.prodi[i]);
   function pick(p, isExample = false) {
     Object.assign(st, { mode: "jurusan", jq: "", prodi: p, inst: null, show: PAGE, example: isExample, onlyNew: false, onlyWatch: false, showStruck: false });
     st.open.clear();
@@ -1223,9 +1224,9 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         return Object.assign(r, { openAll, ratio: openAll || !r.n ? null : r.q / r.n });
       });
     }
-    const jenjang = D.prodi[st.prodi].split(" ")[0], all = D.allIdx[jenjang];
+    const jenjang = D.prodi[st.prodi].split(" ")[0], all = D.allIdx[jenjang], selAll = isAllJ(st.prodi);
     return rows.filter(r => r.ps.includes(st.prodi) || (all !== undefined && r.ps.includes(all))).map(r => {
-      const openAll = !r.ps.includes(st.prodi);
+      const openAll = selAll || !r.ps.includes(st.prodi);
       return Object.assign(r, { openAll, ratio: openAll ? null : r.q / r.n });
     });
   }
@@ -1435,6 +1436,11 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   function heroExtra(jel, n) {
     if (jel) return `${jelajahBox()}<p class="hint"><button class="linkbtn" type="button" data-mode="jurusan">‹ Kembali cari per jurusan</button></p>`;
     const alt = `<p class="hint">Mau lihat semua formasi satu instansi tanpa jurusan? <button class="linkbtn" type="button" data-mode="jelajah">Jelajah per instansi</button></p>`;
+    // formasi yang terbuka untuk semua jurusan di jenjang yang sama: catatan + tautan untuk melihatnya saja
+    const jj = st.prodi !== null ? D.prodi[st.prodi].split(" ")[0] : "", ai = D.allIdx[jj];
+    const allNote = st.prodi === null || st.example ? ""
+      : isAllJ(st.prodi) ? `<p class="hint">Ini formasi yang menerima <b>lulusan jurusan apa pun</b> di jenjang ${esc(jj)}. Formasi ini juga otomatis ikut muncul saat kamu cari jurusanmu sendiri. Rasionya tidak bisa dihitung karena pesaingnya dari semua jurusan.</p>`
+      : ai !== undefined && prodiCount[ai] ? `<p class="hint">Termasuk <b class="num">${fmt(prodiCount[ai])}</b> formasi yang terbuka untuk semua jurusan ${esc(jj)}. <button class="linkbtn" type="button" data-pick="${ai}">Lihat formasi semua jurusan saja</button></p>` : "";
     if (st.example) return `<div class="pop"><span class="k" id="popK">Atau ketuk jurusan yang paling banyak formasinya:</span>
         <div class="pop-chips" role="group" aria-labelledby="popK">${popular.map(p => `<button type="button" class="chip" data-pick="${p}">${esc(D.prodi[p])} <span class="num" style="color:var(--ink-2)">· ${fmt(prodiCount[p])}</span></button>`).join("")}</div></div>
       <ol class="how" aria-label="Cara pakai web ini">
@@ -1443,7 +1449,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         <li><span>Lihat formasi, buka detail & syaratnya, lalu simpan pilihanmu.</span></li>
       </ol>${alt}`;
     return `<div class="picked"><p>✓ Ada <b class="num">${fmt(n)} formasi</b> untuk <b>${esc(D.prodi[st.prodi])}</b>${n ? "" : " dengan saringanmu sekarang"}.</p>
-      <div class="krow"><button class="btn primary" type="button" data-go="s3">Lihat formasimu</button>${kuisDone() ? "" : `<button class="btn ghost" type="button" data-go="s2">Kenali dirimu dulu</button>`}</div></div>${alt}`;
+      <div class="krow"><button class="btn primary" type="button" data-go="s3">Lihat formasimu</button>${kuisDone() ? "" : `<button class="btn ghost" type="button" data-go="s2">Kenali dirimu dulu</button>`}</div></div>${allNote}${alt}`;
   }
   // Langkah 2 (Pro): ringkasan Cek kesiapanku; isinya (readyPanel dari pro.js, tidak diubah) dibuka di pop-up
   function readyCard(answered, total, struckN) {
