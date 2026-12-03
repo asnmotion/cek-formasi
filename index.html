@@ -120,7 +120,11 @@ h1 em { font-style: normal; color: var(--terra); }
 .inp.prov { flex: 1; min-width: 180px; } .provt { color: var(--ink-2); font-weight: 600; white-space: nowrap; }
 .pro-out { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border: 1px dashed var(--line, #DEC69E); border-radius: 14px; font-size: 14px; color: var(--ink-2); }
 .pro-out .linkbtn { margin-left: auto; }
-a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.pro-login { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.pro-form .frow { margin-top: 6px; } .tester { margin-top: 12px; } .tester summary { cursor: pointer; font-weight: 600; }
+.box.buy { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; } .buy-b { display: flex; flex-direction: column; gap: 8px; }
+.fb .fb-b { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; } .fb .fb-t { width: 100%; resize: vertical; font: inherit; } .fb .inp { width: 100%; margin-top: 8px; } .fb .chk { margin-top: 8px; }
 .soon-l { margin: 8px 0 12px; padding-left: 20px; } .soon-l li { margin: 4px 0; }
 .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.4; cursor: pointer; } .chk input { margin-top: 3px; }
 select.inp { padding: 8px 12px; max-width: 100%; }
@@ -776,6 +780,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
   // false selama Fase 2 (pra-peluncuran): pesan "belum terdaftar" diganti ajakan daftar tunggu. Ubah ke true saat Fase 3 (jualan) dimulai.
   const PRO_OPEN = false;
+  // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
+  const LYNK = { pro: "", paket: "" };
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
@@ -1296,6 +1302,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     const s4 = P
       ? `${P.compareBox()}${!jel && !st.saved.length ? planCard() : ""}${!jel && P.watchBox ? P.watchBox(all) : ""}${proOutBox()}`
       : `${shareCard()}${proTeaser()}`;
+    const s4fb = fbCard();
 
     // Langkah 3 (di atas daftar): catatan contoh, ringkasan angka, sebaran per instansi (dilipat), unduh Excel (Pro)
     $("#side").innerHTML = `
@@ -1368,7 +1375,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       </section>
       ${jel ? "" : guruNote()}`;
     // Langkah 4 + ringkasan di kolom samping (layar lebar)
-    $("#s4x").innerHTML = s4;
+    $("#s4x").innerHTML = s4fb + s4;
     $("#railSum").innerHTML = railSum(jel, ok, seats);
     // Pop-up yang isinya bergantung data (Cek kesiapanku / lembar saringan) ikut diperbarui
     if (ui.dlg === "ready" && P) {
@@ -1377,15 +1384,27 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
           : struck.length ? `<b class="num">${fmt(struck.length)} formasi dicoret</b> dari daftarmu sejauh ini.` : "Belum ada formasi yang dicoret."}</span><span class="num">${answered}/${questions.length + 1} dijawab</span></p>
         ${P.readyPanel({ questions, needCount, answered })}`,
         `<button class="btn primary" type="button" data-dlg-done="list">Selesai, lihat ${fmt(ok.length)} formasi</button>`, true);
-    } else if (ui.dlg === "soon") {
-      dlgSet("Formasi Pro segera hadir", `<div class="soon">
-        <p><b>Formasi Pro belum dibuka.</b> Aku (Mail) lagi merapikannya supaya benar-benar membantu kamu memilih formasi.</p>
-        <ul class="soon-l"><li>Formasi yang belum bisa kamu lamar dicoret otomatis, lengkap dengan alasannya</li>
-          <li>3 pilihan formasi: Incaran, Seimbang, Aman</li>
-          <li>Rencana Daftar-ku + checklist materi SKB per formasi</li></ul>
-        <div class="box"><span><b>Mau dikabari duluan?</b> Komen <b>PRO</b> di postingan terbaru @asn.motion atau kirim DM. Kamu masuk daftar tunggu.</span></div>
-        <p class="hint">Sudah dapat akses uji dari admin? Tutup pesan ini, isi email atau kode aksesmu, lalu tekan Masuk Pro lagi.</p></div>`,
-        `<a class="btn primary" href="https://www.instagram.com/asn.motion/" target="_blank" rel="noopener">Buka @asn.motion</a><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
+    } else if (ui.dlg === "pro") {
+      const form = `<div class="pro-form"><label class="lbl" for="proId">Email saat membeli / kode akses</label>
+        <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" inputmode="email" placeholder="contoh: nama@gmail.com"><button class="btn primary" id="proGo" type="button">Masuk</button></div>
+        <p class="hint" id="proMsg" aria-live="polite"></p></div>`;
+      if (PRO_OPEN) {
+        const buy = [["pro", "Dapatkan Formasi Pro"], ["paket", "Paket Lengkap: ebook + Pro"]].filter(([k]) => LYNK[k]);
+        dlgSet("Masuk Formasi Pro", `${form}
+          ${buy.length ? `<div class="box buy"><span><b>Belum punya akses?</b> Beli di lynk.id, lalu kembali ke sini dan masuk pakai email yang sama.</span>
+            <div class="buy-b">${buy.map(([k, l], i) => `<a class="btn ${i ? "ghost" : "primary"}" href="${esc(LYNK[k])}" target="_blank" rel="noopener">${l} →</a>`).join("")}</div></div>` : ""}
+          <p class="hint">Akses aktif paling lama beberapa jam setelah pembayaran. Satu akses bisa dipakai di 2 perangkat.</p>`,
+          `<button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
+      } else {
+        dlgSet("Formasi Pro segera hadir", `<div class="soon">
+          <p><b>Formasi Pro belum dibuka.</b> Aku (Mail) lagi merapikannya supaya benar-benar membantu kamu memilih formasi.</p>
+          <ul class="soon-l"><li>Formasi yang belum bisa kamu lamar dicoret otomatis, lengkap dengan alasannya</li>
+            <li>3 pilihan formasi: Incaran, Seimbang, Aman</li>
+            <li>Rencana Daftar-ku + checklist materi SKB per formasi</li></ul>
+          <div class="box"><span><b>Mau dikabari duluan?</b> Komen <b>PRO</b> di postingan terbaru @asn.motion atau kirim DM. Kamu masuk daftar tunggu.</span></div>
+          <details class="tester"><summary>Sudah dapat akses uji dari admin?</summary>${form}</details></div>`,
+          `<a class="btn primary" href="https://www.instagram.com/asn.motion/" target="_blank" rel="noopener">Buka @asn.motion</a><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
+      }
     } else if (ui.dlg === "filter") {
       let pc = null;
       if (provOn) {  // jumlah formasi per provinsi dengan saringan lain tetap berlaku
@@ -1436,6 +1455,48 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     <p class="hint">Belum ada formasi yang kamu simpan, jadi rencananya dibuat dari Strategi 3 Lapis di Langkah 3: 3 formasi, syarat & dokumen, tanggal penting, dan langkah daftar.</p>
     <div class="krow"><button class="btn primary" type="button" data-plan="lapis" id="plan4">📄 Unduh Rencana Daftar-ku (PDF)</button></div></section>`;
   // Langkah 4 (gratis): simpan link hasil
+  // ---------- umpan balik 👍/👎 (disimpan di server Formasi Pro: /api/feedback). Ulasan hanya ditampilkan kalau izin dicentang. ----------
+  let fb = store.get("cf-fb");          // {v: 1|-1, step: "detail"|"done"}
+  const fbDraft = { t: "", n: "", ok: false };
+  function fbCard() {
+    if (!PRO_API) return "";
+    const jur = st.prodi !== null && !st.example ? D.prodi[st.prodi] : "";
+    let body;
+    if (!fb) body = `<p class="hint">Jawabanmu bantu aku memperbaiki web ini. Tanpa login, tanpa data pribadi.</p>
+      <div class="fb-b"><button class="btn ghost" type="button" data-fb="1">👍 Membantu</button><button class="btn ghost" type="button" data-fb="-1">👎 Belum</button></div>`;
+    else if (fb.step === "detail") body = `<p class="hint">${fb.v > 0 ? "Makasih! 🙏 Bagian mana yang paling membantu?" : "Makasih sudah jujur. Apa yang bikin bingung atau kurang?"} (opsional)</p>
+      <textarea class="inp fb-t" id="fbT" rows="3" maxlength="500" placeholder="${fb.v > 0 ? "contoh: jadi tahu formasi yang syaratnya nggak bisa aku penuhi" : "contoh: aku nggak nemu jurusanku"}">${esc(fbDraft.t)}</textarea>
+      ${fb.v > 0 ? `<input class="inp" id="fbN" maxlength="40" placeholder="Nama/inisial (opsional), contoh: R." value="${esc(fbDraft.n)}">
+      <label class="chk"><input type="checkbox" id="fbOk"${fbDraft.ok ? " checked" : ""}><span>Boleh ditampilkan sebagai ulasan di web/IG @asn.motion (pakai inisial${jur ? ` + ${esc(jur)}` : ""})</span></label>` : ""}
+      <div class="fb-b"><button class="btn primary" type="button" id="fbSend">Kirim</button><button class="linkbtn" type="button" id="fbSkip">Lewati</button></div>
+      <p class="hint" id="fbMsg" aria-live="polite"></p>`;
+    else body = `<p class="hint">Terima kasih atas masukanmu 🙏 <button class="linkbtn" type="button" id="fbAgain">Ubah</button></p>`;
+    return `<section class="card fb" aria-labelledby="fbH"><div class="card-head"><span class="k-ico" aria-hidden="true">💬</span><h3 id="fbH">Web ini membantu kamu?</h3></div>${body}</section>`;
+  }
+  async function fbPost(extra) {
+    const body = { vote: fb.v, device: deviceId(), ctx: st.prodi !== null && !st.example ? D.prodi[st.prodi] : (st.mode === "jelajah" ? "jelajah" : ""), ...extra };
+    const r = await fetch(PRO_API + "/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Gagal mengirim. Coba lagi sebentar.");
+  }
+  function fbBind() {
+    $$("[data-fb]").forEach(b => b.onclick = () => {
+      fb = { v: +b.dataset.fb, step: "detail" }; store.set("cf-fb", fb); render();
+      fbPost({}).catch(() => {});  // suara dikirim langsung; cerita (kalau ada) menyusul
+    });
+    $("#fbT") && ($("#fbT").oninput = e => { fbDraft.t = e.target.value; });
+    $("#fbN") && ($("#fbN").oninput = e => { fbDraft.n = e.target.value; });
+    $("#fbOk") && ($("#fbOk").onchange = e => { fbDraft.ok = e.target.checked; });
+    $("#fbSkip") && ($("#fbSkip").onclick = () => { fb.step = "done"; store.set("cf-fb", fb); render(); });
+    $("#fbAgain") && ($("#fbAgain").onclick = () => { fb = null; store.set("cf-fb", null); render(); });
+    $("#fbSend") && ($("#fbSend").onclick = async () => {
+      const btn = $("#fbSend"), msg = $("#fbMsg");
+      btn.disabled = true; msg.textContent = "Mengirim...";
+      try {
+        await fbPost({ text: fbDraft.t.trim(), name: fbDraft.n.trim(), consent: !!fbDraft.ok && fb.v > 0 });
+        fb.step = "done"; store.set("cf-fb", fb); render(); toast("Terima kasih! Masukanmu sudah terkirim");
+      } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+    });
+  }
   const shareCard = () => `<section class="card" aria-labelledby="shT">
     <div class="card-head"><span class="k-ico" aria-hidden="true">🔗</span><h3 id="shT">Simpan hasil ini</h3></div>
     <p class="hint">Salin link halaman ini, lalu simpan di catatan atau kirim ke dirimu sendiri. Saat dibuka lagi, jurusanmu langsung terpilih dan jawaban kuismu tetap ada di HP ini.</p>
@@ -1498,15 +1559,18 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   }
   async function proLogin() {
     const id = ($("#proId").value || "").trim(), msg = $("#proMsg"), btn = $("#proGo");
-    if (!id) { if (!PRO_OPEN) { openDlg("soon"); return; } msg.textContent = "Isi email yang terdaftar di Formasi Pro, atau kode aksesmu."; return; }
+    if (!id) { msg.textContent = "Isi email yang kamu pakai saat membeli, atau kode aksesmu."; $("#proId").focus(); return; }
     if (!PRO_API) { msg.textContent = "Formasi Pro belum dibuka. Pantau info di @asn.motion."; return; }
     btn.disabled = true; msg.textContent = "Memeriksa...";
     try {
       const r = await fetch(PRO_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
       const j = await r.json().catch(() => ({}));
-      if (r.status === 404 && !PRO_OPEN) { btn.disabled = false; msg.textContent = "Formasi Pro segera hadir. Komen PRO di postingan terbaru @asn.motion untuk masuk daftar tunggu."; openDlg("soon"); return; }
+      if (r.status === 404) throw new Error(PRO_OPEN
+        ? "Email/kode ini belum terdaftar. Kalau kamu baru bayar, akses aktif paling lama beberapa jam. Cek juga ejaan email-nya. Lebih lama dari itu? DM @asn.motion."
+        : "Email ini belum terdaftar sebagai penguji. Formasi Pro segera hadir: komen PRO di postingan terbaru @asn.motion untuk masuk daftar tunggu.");
       if (!r.ok) throw new Error(j.error || "Gagal masuk. Coba lagi sebentar.");
       store.set("cf-tok", j.token);
+      shut();
       await loadPro(j.token);
       toast("Formasi Pro aktif. Mulai dari Langkah 2: Cek kesiapanku");
     } catch (e) { msg.textContent = e.message; btn.disabled = false; }
@@ -1544,9 +1608,10 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "khusus follower @asn.motion" : "Segera hadir"}</span></div>
       <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
       <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
-      <div class="pro-login"><label class="lbl" for="proId">Sudah punya akses Pro?</label>
-        <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" placeholder="email terdaftar / kode akses"><button class="btn primary" id="proGo" type="button">Masuk Pro</button></div>
-        <p class="hint" id="proMsg">${PRO_OPEN ? "Isi email yang kamu pakai saat mendaftar Pro, atau kode aksesmu." : "Follow @asn.motion dan komen PRO di postingan terbarunya supaya kamu masuk daftar tunggu."}</p></div>
+      <div class="pro-login">
+        <button class="btn primary" type="button" id="proOpen">Masuk Pro</button>
+        ${PRO_OPEN && LYNK.pro ? `<a class="linkbtn" href="${esc(LYNK.pro)}" target="_blank" rel="noopener">Belum punya akses? Dapatkan Formasi Pro →</a>`
+          : `<p class="hint">${PRO_OPEN ? "Masuk pakai email yang kamu pakai saat membeli, atau kode akses." : "Segera hadir. Komen PRO di postingan terbaru @asn.motion supaya kamu masuk daftar tunggu."}</p>`}</div>
     </section>`;
   }
 
@@ -1879,7 +1944,10 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     $("#sort") && ($("#sort").onchange = e => { st.sort = e.target.value; st.show = PAGE; render(); });
     $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); if (st.onlyNew) goList(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
+    $("#proOpen") && ($("#proOpen").onclick = () => openDlg("pro"));
+    fbBind();
     $("#proGo") && ($("#proGo").onclick = proLogin);
+    $("#proId") && ($("#proId").onkeydown = e => { if (e.key === "Enter") proLogin(); });
     $("#proOut") && ($("#proOut").onclick = proLogout);
     P && P.bind();
   }
