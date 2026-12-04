@@ -1300,7 +1300,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       .map(([v,l]) => `<option value="${v}" ${st.sort===v?"selected":""}>${l}</option>`).join("");
 
     // v4 alur langkah. Langkah 1: kolom cari ada di HTML; di bawahnya contoh jurusan / konfirmasi / mode jelajah + kabar data terbaru.
-    $("#s1x").innerHTML = heroExtra(jel, ok.length) + newsBox(newHere);
+    $("#s1x").innerHTML = heroExtra(jel, ok.length, ok.filter(r => r.peng === "CPNS").length) + newsBox(newHere);
     // Langkah 2: kartu Kuis gaya kerja (+ Cek kesiapanku untuk Pro). Isinya dibuka di pop-up.
     $("#s2x").innerHTML = `<div class="s2-grid${P ? " two" : ""}">${kuisCard(ok)}${P ? readyCard(answered, questions.length + 1, struck.length) : ""}</div>`;
     // Langkah 4 dibuat lebih dulu sebagai teks: watchBox Pro menyiapkan tanda "baru untukmu" yang dipakai daftar di Langkah 3.
@@ -1433,7 +1433,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
 
   // ---------- potongan tampilan alur langkah (v4) ----------
   // Langkah 1, di bawah kolom cari: contoh jurusan & cara pakai (sebelum memilih), atau konfirmasi + tombol lanjut (sesudah memilih)
-  function heroExtra(jel, n) {
+  function heroExtra(jel, n, nC = n) {
     if (jel) return `${jelajahBox()}<p class="hint"><button class="linkbtn" type="button" data-mode="jurusan">‹ Kembali cari per jurusan</button></p>`;
     const alt = `<p class="hint">Mau lihat semua formasi satu instansi tanpa jurusan? <button class="linkbtn" type="button" data-mode="jelajah">Jelajah per instansi</button></p>`;
     // formasi yang terbuka untuk semua jurusan di jenjang yang sama: catatan + tautan untuk melihatnya saja
@@ -1448,7 +1448,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         <li><span>Kenali gaya kerjamu lewat kuis 1 menit (boleh dilewati).</span></li>
         <li><span>Lihat formasi, buka detail & syaratnya, lalu simpan pilihanmu.</span></li>
       </ol>${alt}`;
-    return `<div class="picked"><p>✓ Ada <b class="num">${fmt(n)} formasi</b> untuk <b>${esc(D.prodi[st.prodi])}</b>${n ? "" : " dengan saringanmu sekarang"}.</p>
+    return `<div class="picked"><p>✓ Ada <b class="num">${fmt(n)} formasi</b> untuk <b>${esc(D.prodi[st.prodi])}</b>${n ? "" : " dengan saringanmu sekarang"}${n && nC < n ? ` <span class="num" style="color:var(--ink-2)">(${fmt(nC)} CPNS · ${fmt(n - nC)} PPPK)</span>` : ""}.</p>
       <div class="krow"><button class="btn primary" type="button" data-go="s3">Lihat formasimu</button>${kuisDone() ? "" : `<button class="btn ghost" type="button" data-go="s2">Kenali dirimu dulu</button>`}</div></div>${allNote}${alt}`;
   }
   // Langkah 2 (Pro): ringkasan Cek kesiapanku; isinya (readyPanel dari pro.js, tidak diubah) dibuka di pop-up
