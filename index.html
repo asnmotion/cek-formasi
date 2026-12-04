@@ -783,9 +783,10 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   const isWide = () => !!(window.matchMedia && matchMedia("(min-width: 900px)").matches);
   // Freemium: fitur Pro (P) dimuat dari server Formasi Pro setelah pembeli masuk. Tanpa itu P = null (versi gratis).
   // false selama Fase 2 (pra-peluncuran): pesan "belum terdaftar" diganti ajakan daftar tunggu. Ubah ke true saat Fase 3 (jualan) dimulai.
-  const PRO_OPEN = false;
+  // Peluncuran: Pro & tombol beli otomatis aktif mulai Sabtu 5 Des 2026 00.00 WIB.
+  const PRO_OPEN = Date.now() >= Date.parse("2026-12-05T00:00:00+07:00");
   // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
-  const LYNK = { pro: "", paket: "" };
+  const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp/checkout", paket: "https://lynk.id/asnmotion/eem9060ppoy2/checkout" };
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
