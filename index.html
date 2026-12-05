@@ -127,6 +127,10 @@ h1 em { font-style: normal; color: var(--terra); }
 a.btn { color: inherit; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
 .pro-login { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .pro-form .frow { margin-top: 6px; } .tester { margin-top: 12px; } .tester summary { cursor: pointer; font-weight: 600; }
+.skb button.lockb { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 13.5px; cursor: pointer; text-align: left; color: var(--ink-2); min-height: 36px; flex-wrap: wrap; }
+.skb .lockb u { color: var(--terra); font-weight: 700; margin-left: 2px; }
+.buyx .buy-price { margin: 10px 0 8px; font-size: 14px; color: var(--ink-2); } .buyx .buy-price b { font-size: 22px; color: var(--ink); margin-right: 4px; }
+.buyx .buy-b { display: flex; flex-direction: column; gap: 8px; } .buyx .buy-b .btn { justify-content: center; text-align: center; text-decoration: none; }
 .box.buy { flex-direction: column; align-items: stretch; gap: 10px; margin-top: 12px; } .buy-b { display: flex; flex-direction: column; gap: 8px; }
 .fb .fb-b { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 8px; } .fb .fb-t { width: 100%; resize: vertical; font: inherit; } .fb .inp { width: 100%; margin-top: 8px; } .fb .chk { margin-top: 8px; }
 .soon-l { margin: 8px 0 12px; padding-left: 20px; } .soon-l li { margin: 4px 0; }
@@ -1411,6 +1415,21 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
           <details class="tester"><summary>Sudah dapat akses uji dari admin?</summary>${form}</details></div>`,
           `<a class="btn primary" href="https://www.instagram.com/asn.motion/" target="_blank" rel="noopener">Buka @asn.motion</a><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
       }
+    } else if (ui.dlg === "buy") {
+      const promo = Date.now() <= Date.parse("2026-12-07T23:59:59+07:00");
+      const buyB = [LYNK.pro ? `<a class="btn primary" href="${esc(LYNK.pro)}" target="_blank" rel="noopener">Dapatkan Formasi Pro · Rp24.000 →</a>` : "",
+        LYNK.paket ? `<a class="btn ghost" href="${esc(LYNK.paket)}" target="_blank" rel="noopener">Paket + ebook SKD · ${promo ? "Rp59.000 (promo s.d. Sen 7 Des)" : "Rp69.000"} →</a>` : ""].join("");
+      dlgSet("Formasi Pro", `<div class="soon buyx">
+          <p><b>Biar nggak salah pilih formasi.</b> Formasi Pro menyaring formasi jurusanmu sesuai syarat yang kamu punya.</p>
+          <ul class="soon-l"><li>Formasi yang belum bisa kamu lamar (usia, TOEFL, STR, dll.) dicoret otomatis, lengkap dengan alasannya</li>
+            <li>3 rekomendasi: Incaran, Seimbang, Aman</li>
+            <li>Materi SKB lengkap per formasi + Rencana Daftar-ku</li>
+            <li>Bandingkan 3 formasi berdampingan &amp; label formasi baru</li></ul>
+          <div class="box"><span>⏳ Paling berguna kalau kamu <b>belum submit</b> formasi di SSCASN. Pendaftaran tutup <b>21 Des 2026</b>.</span></div>
+          <p class="buy-price"><b>Rp24.000</b> sekali bayar · aktif sampai 30 Apr 2027 · 2 perangkat</p>
+          <div class="buy-b">${buyB}</div>
+          <p class="hint">Setelah bayar, kembali ke sini lalu masuk pakai email yang sama.</p></div>`,
+        `<button class="linkbtn" type="button" data-login>Sudah beli? Masuk Pro</button><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
     } else if (ui.dlg === "filter") {
       let pc = null;
       if (provOn) {  // jumlah formasi per provinsi dengan saringan lain tetap berlaku
@@ -1616,12 +1635,14 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     // Ringkas: daftar fitur dilipat (di HP tertutup, di layar lebar terbuka) supaya tidak menutupi hasil utama.
     const featOpen = st.proOpen ?? isWide();
     return `<section class="pro" aria-label="Formasi Pro">
-      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "khusus follower @asn.motion" : "Segera hadir"}</span></div>
+      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "Rp24.000 · aktif s.d. Apr 2027" : "Segera hadir"}</span></div>
       <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
       <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
       <div class="pro-login">
-        <button class="btn primary" type="button" id="proOpen">Masuk Pro</button>
-        ${PRO_OPEN && LYNK.pro ? `<a class="linkbtn" href="${esc(LYNK.pro)}" target="_blank" rel="noopener">Belum punya akses? Dapatkan Formasi Pro →</a>`
+        ${PRO_OPEN && LYNK.pro ? `<button class="btn primary" type="button" data-buy>Lihat &amp; dapatkan Formasi Pro</button>
+        <button class="linkbtn" type="button" id="proOpen">Sudah beli? Masuk Pro</button>`
+          : `<button class="btn primary" type="button" id="proOpen">Masuk Pro</button>`}
+        ${PRO_OPEN && LYNK.pro ? ""
           : `<p class="hint">${PRO_OPEN ? "Masuk pakai email yang kamu pakai saat membeli, atau kode akses." : "Segera hadir. Komen PRO di postingan terbaru @asn.motion supaya kamu masuk daftar tunggu."}</p>`}</div>
     </section>`;
   }
@@ -1783,6 +1804,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     serumpun: j => `Jabatan ini tidak ada di daftar ${SKB_T.y}. Acuan terdekat: <b>${esc(j)}</b>. Isinya bisa berbeda dari materi yang nanti diujikan.`,
   };
   const skbSrc = () => `<p class="hint src">Acuan: lampiran Surat Menteri PANRB No. B/5457/M.SM.01.00/2024 (materi pokok SKB CAT CPNS ${SKB_T.y}). Materi SKB CPNS 2026 belum terbit. Akan diperbarui begitu rilis.</p>`;
+  const lockEl = t => PRO_OPEN && LYNK.pro && !P ? `<button type="button" class="lock lockb" data-buy>${lockIc}<span>${t}</span><u>Buka dengan Pro</u></button>` : `<p class="lock">${lockIc}<span>${t}</span></p>`;
   const lockIc = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
   function skbSection(r) {
     if (!SKB_T) return "";
@@ -1794,14 +1816,14 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       <p>Jabatan ini tidak ada di daftar materi pokok SKB ${SKB_T.y}. Biasanya materinya mengikuti tugas jabatan dan peraturan instansi ${esc(D.inst[r.inst])}.</p>${skbSrc()}</div>`;
     if (refs.length > 1) return `<div class="wide skb"><h4>Materi SKB CAT <span class="hint">acuan ${SKB_T.y}</span></h4>
       <p>Daftar ${SKB_T.y} memisahkan materi per bahasa: ${refs.map(k => esc(SKB_T.m[k][0].split(" - ").pop())).join(", ")}.</p>
-      <p class="lock">${lockIc}<span>Materi lengkap tiap bahasa ada di Formasi Pro.</span></p>${skbSrc()}</div>`;
+      ${lockEl("Materi lengkap tiap bahasa ada di Formasi Pro.")}${skbSrc()}</div>`;
     const [j, parts, first] = SKB_T.m[refs[0]];
     const total = parts.reduce((s, p) => s + p[1], 0);
     return `<div class="wide skb"><h4>Materi SKB CAT <span class="hint">acuan ${SKB_T.y}</span></h4>
       <p class="hint">${SKB_TIPE[tipe](j)}</p>
       ${parts.map(([t, n], i) => `<div class="sb"><b>${esc(t)} · ${n} butir</b>
-        ${i === 0 && first ? `<ol><li>${esc(first)}</li></ol>${n > 1 ? `<p class="lock">${lockIc}<span>${n - 1} butir lainnya</span></p>` : ""}`
-          : `<p class="lock">${lockIc}<span>${n} butir</span></p>`}</div>`).join("")}
+        ${i === 0 && first ? `<ol><li>${esc(first)}</li></ol>${n > 1 ? lockEl(`${n - 1} butir lainnya`) : ""}`
+          : lockEl(`${n} butir`)}</div>`).join("")}
       <div class="box" style="margin-top:8px"><span><b>${total} butir materi</b> untuk jabatan ini. Daftar lengkapnya ada di Formasi Pro${PRO_OPEN ? "" : " (segera hadir)"}, dan ikut tercetak di Rencana Daftar-ku supaya kamu tahu apa yang harus dipelajari setelah SKD.</span></div>
       ${skbSrc()}</div>`;
   }
@@ -1956,6 +1978,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     $("#onlyNew") && ($("#onlyNew").onclick = () => { st.onlyNew = !st.onlyNew; reset(); render(); if (st.onlyNew) goList(); });
     $("#toggleStruck") && ($("#toggleStruck").onclick = () => { st.showStruck = !st.showStruck; render(); });
     $("#proOpen") && ($("#proOpen").onclick = () => openDlg("pro"));
+    $$("[data-buy]").forEach(b => b.onclick = () => openDlg("buy"));
+    $$("[data-login]").forEach(b => b.onclick = () => openDlg("pro"));
     fbBind();
     $("#proGo") && ($("#proGo").onclick = proLogin);
     $("#proId") && ($("#proId").onkeydown = e => { if (e.key === "Enter") proLogin(); });
