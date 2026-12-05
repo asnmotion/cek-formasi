@@ -1610,7 +1610,13 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       shut();
       await loadPro(j.token);
       toast("Formasi Pro aktif. Mulai dari Langkah 2: Cek kesiapanku");
-    } catch (e) { msg.textContent = e.message; btn.disabled = false; }
+    } catch (e) {
+      // "Failed to fetch" = permintaan tidak sampai ke server (WiFi kantor/sekolah memblokir, adblock, atau sinyal putus)
+      msg.textContent = e instanceof TypeError
+        ? "Tidak bisa terhubung ke server Formasi Pro. Biasanya karena WiFi kantor/sekolah/hotspot memblokirnya, atau ada adblock. Coba pakai data seluler atau browser lain, lalu tekan Masuk lagi. Masih gagal? DM @asn.motion."
+        : e.message;
+      btn.disabled = false;
+    }
   }
 
   // status Pro + tombol keluar (mis. HP dipakai bersama, atau untuk mengetes tampilan versi gratis)
