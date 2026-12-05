@@ -790,7 +790,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   // Peluncuran: Pro & tombol beli otomatis aktif mulai Sabtu 5 Des 2026 00.00 WIB.
   const PRO_OPEN = Date.now() >= Date.parse("2026-12-05T00:00:00+07:00");
   // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
-  const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp/checkout", paket: "https://lynk.id/asnmotion/eem9060ppoy2/checkout" };
+  const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp", paket: "https://lynk.id/asnmotion/eem9060ppoy2" };
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
