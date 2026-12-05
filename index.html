@@ -279,6 +279,7 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .pro { border: 2px dashed var(--gold); border-radius: var(--r); padding: 12px 14px; background: var(--card); display: flex; flex-direction: column; gap: 8px; }
 .pro-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pro-head h2 { font-size: 15px; }
+.pro-lead { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); } .pro-lead b { color: var(--ink); }
 .pro-badge { background: var(--gold); color: var(--ink); font: 800 11px var(--f-display); letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; }
 .pro-feat > summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: 44px; margin: -6px 0;
   font-size: 14px; font-weight: 600; color: var(--terra); }
@@ -1627,16 +1628,18 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   function proTeaser() {
     const f = [
       ["Cek kesiapanku", "Formasi yang belum bisa kamu lamar (usia, TOEFL, STR, dll.) dicoret otomatis, lengkap dengan alasannya"],
-      ["3 formasi terbaik untukmu", "Rekomendasi dari jurusan, usia, syarat yang kamu punya, dan lokasi yang kamu mau"],
+      ["3 rekomendasi formasi untuk jurusanmu", "Incaran, Seimbang, Aman, dari jurusan, usia, syarat yang kamu punya, dan lokasi yang kamu mau, lengkap dengan alasannya"],
+      ["Bandingkan berdampingan", "Taruh 3 formasi sejajar: lokasi, kuota, rasio, penghasilan, batas usia, syarat tambahan. Kelihatan mana yang paling cocok"],
+      ["Rencana Daftar-ku (PDF)", "Rangkuman formasi pilihanmu, dokumen, tanggal penting, dan langkah daftar. Siap dicetak atau dikirim ke orang tua"],
+      ["Materi SKB per formasi", "Daftar lengkap materi pokok SKB untuk jabatan yang kamu incar, ikut masuk ke Rencana Daftar-ku"],
       ["Radar minat", "Simpan formasi incaranmu, lalu lihat berapa pengguna Pro lain yang mengincar formasi yang sama. Makin ramai, makin ketat"],
-      ["Kabar formasi baru", "Dikabari saat ada formasi baru untuk jurusanmu"],
-      ["Simpan & bandingkan", "Bandingkan 3 formasi berdampingan, lalu unduh Rencana Formasi-ku (Excel)"],
-      ["Materi SKB per formasi", "Daftar lengkap materi pokok SKB untuk jabatan yang kamu incar, langsung masuk ke Rencana Daftar-ku"],
+      ["Kabar formasi baru", "Label \"baru\" saat ada formasi baru untuk jurusanmu. Semua bisa diunduh ke Excel"],
     ];
     // Ringkas: daftar fitur dilipat (di HP tertutup, di layar lebar terbuka) supaya tidak menutupi hasil utama.
     const featOpen = st.proOpen ?? isWide();
     return `<section class="pro" aria-label="Formasi Pro">
       <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "Rp24.000 · aktif s.d. Apr 2027" : "Segera hadir"}</span></div>
+      <p class="pro-lead"><b>Bingung dan ragu mau daftar formasi yang mana?</b> Formasi Pro menyaring, membandingkan, dan merangkum pilihanmu, jadi gampang dipertimbangkan sendiri maupun dibahas bareng orang tua atau orang terdekat.</p>
       <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
       <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
       <div class="pro-login">
