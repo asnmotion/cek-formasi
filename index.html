@@ -397,6 +397,7 @@ footer p { margin: 0; }
 .c-lok { width: 180px; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
 .c-gaji { width: 96px; font-weight: 600; }
 .c-sy { width: 130px; }
+.c-skb { width: 136px; } .c-skb .b { display: inline-block; white-space: nowrap; } .c-skb .note2 { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
 .c-sy .note2 { display: block; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
 .ft tr.drow > td { padding: 0; border-top: 0; background: var(--card); }
 .ft tr.drow .detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; padding: 16px 20px 20px; }
@@ -1748,7 +1749,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         <td class="c-lok">${esc(lp.join(" › "))}${provOn ? `<br><span class="provt">${esc(provLabel(r))}</span>` : ""}</td>
         <td class="c-gaji">${gajiTxt(r) ? `<span class="num">${gajiTxt(r)}</span>` : `<span class="hint">tidak tertulis</span>`}</td>
         <td class="c-sy"><span class="badges">${syBadges(r)}</span><span class="note2">${ex ? `${fmt(ex)} syarat tambahan` : "Tanpa syarat tambahan"}</span></td>
-      </tr>${open ? `<tr class="drow g-${g}"><td colspan="8">${detail(r)}</td></tr>` : ""}`;
+        <td class="c-skb">${skbmCell(r)}</td>
+      </tr>${open ? `<tr class="drow g-${g}"><td colspan="9">${detail(r)}</td></tr>` : ""}`;
   }
 
   function tableHtml(list, from) {
@@ -1759,7 +1761,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       return `<th class="${cls}" scope="col"${on ? ` aria-sort="${asc ? "ascending" : "descending"}"` : ""}><button type="button" class="sortb" data-sort="${key}" title="Urutkan: ${asc ? "syarat paling sedikit dulu" : "terbesar dulu"}">${label}<span aria-hidden="true">${on ? (asc ? " ↑" : " ↓") : " ↕"}</span></button></th>`;
     };
     return `<div class="tbl"><table class="ft">
-      <thead><tr>${th("c-no", "#")}${th("c-jab", "Jabatan · instansi")}${th("c-kursi", "Kursi", "kuota")}${th("c-prodi", "Prodi diterima")}${th("c-rasio", "Rasio", "rasio")}${th("c-lok", "Lokasi / unit")}${th("c-gaji", "Gaji", "gaji")}${th("c-sy", "Syarat", "syarat")}</tr></thead>
+      <thead><tr>${th("c-no", "#")}${th("c-jab", "Jabatan · instansi")}${th("c-kursi", "Kursi", "kuota")}${th("c-prodi", "Prodi diterima")}${th("c-rasio", "Rasio", "rasio")}${th("c-lok", "Lokasi / unit")}${th("c-gaji", "Gaji", "gaji")}${th("c-sy", "Syarat", "syarat")}${th("c-skb", "SKB")}</tr></thead>
       <tbody>${list.map((r, i) => trow(r, from < 0 ? -1 : from + i)).join("")}</tbody></table></div>`;
   }
 
@@ -1825,17 +1827,18 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   function skbMetode(r) {
     if (!r || r.peng !== "CPNS") return null;
     const i = D.inst[r.inst] || "", j = r.jab || "";
-    const plus = t => ({ k: "plus", t: "SKB CAT + tes tambahan", d: `Selain CAT BKN, ada tes non-CAT: ${t}.` });
-    const cat = { k: "cat", t: "SKB CAT saja", d: "SKB hanya pakai CAT BKN, tanpa tes tambahan." };
+    const plus = t => ({ k: "plus", t: "SKB CAT + tes tambahan", s: "CAT + non-CAT", tes: t, d: `Selain CAT BKN, ada tes non-CAT: ${t}.` });
+    const cat = { k: "cat", t: "SKB CAT saja", s: "CAT saja", tes: "", d: "SKB hanya pakai CAT BKN, tanpa tes tambahan." };
     if (i === "Kementerian Kesehatan") return /^Dokter/i.test(j) ? plus("portofolio, wawancara") : cat;
     if (i === "Kementerian Kehutanan") return /Polisi Kehutanan|Manggala Agni/i.test(j) ? plus("pemeriksaan kesehatan, kesamaptaan") : cat;
     if (i === "Kementerian Pendidikan Dasar dan Menengah") return /^Guru/i.test(j) ? plus("praktik mengajar, bahasa Inggris") : cat;
     if (i === "Kementerian Agama" && /^Dosen/i.test(j)) return plus("praktik dan wawancara moderasi beragama");
     if (SKBM_CAT.has(i)) return cat;
     if (SKBM_PLUS[i]) return plus(SKBM_PLUS[i]);
-    return { k: "cek", t: "SKB: cek pengumuman", d: "Rincian SKB instansi ini belum kami pastikan." };
+    return { k: "cek", t: "SKB: cek pengumuman", s: "Cek pengumuman", tes: "", d: "Rincian SKB instansi ini belum kami pastikan." };
   }
   const skbmBadge = r => { const m = skbMetode(r); return m && m.k !== "cek" ? `<span class="b skbm-${m.k}">${m.t}</span>` : ""; };
+  const skbmCell = r => { const m = skbMetode(r); return m ? `<span class="b skbm-${m.k}">${m.s}</span>${m.tes ? `<span class="note2">${esc(m.tes)}</span>` : ""}` : `<span class="hint">–</span>`; };
   const skbmBox = r => { const m = skbMetode(r); return m ? `<p class="skbm"><span class="b skbm-${m.k}">${m.t}</span> ${esc(m.d)}${m.k === "plus" ? " Bobot dan tes yang menggugurkan ada di pengumuman instansi." : ""}</p>
         <p class="hint">Rangkuman pengumuman instansi CPNS 2026 per ${SKBM_ASOF}. Pastikan lagi di pengumuman resmi ${esc(D.inst[r.inst])}.</p>` : ""; };
 
