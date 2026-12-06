@@ -798,6 +798,21 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
   const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp", paket: "https://lynk.id/asnmotion/eem9060ppoy2" };
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
+  const PRO_API_ALT = "";  // alamat cadangan lewat domain sendiri (diisi deploy.py kalau custom_domain dipasang); dicoba lebih dulu
+  // Coba semua alamat server Pro berurutan (domain sendiri dulu, lalu *.workers.dev). Yang berhasil diingat untuk panggilan berikutnya.
+  const PRO_BASES = [PRO_API_ALT, PRO_API].filter(Boolean);
+  let proBase = PRO_BASES[0] || "";
+  async function proFetch(path, opt) {
+    const order = [proBase, ...PRO_BASES.filter(b => b !== proBase)];
+    let err = new TypeError("Failed to fetch");
+    for (const b of order) {
+      const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
+      try { const r = await fetch(b + path, { ...opt, signal: ac.signal }); proBase = b; return r; }
+      catch (e) { err = e instanceof TypeError ? e : new TypeError("timeout"); }
+      finally { clearTimeout(tm); }
+    }
+    throw err;
+  }
   let P = null;
   const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
                   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
@@ -1512,7 +1527,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   }
   async function fbPost(extra) {
     const body = { vote: fb.v, device: deviceId(), ctx: st.prodi !== null && !st.example ? D.prodi[st.prodi] : (st.mode === "jelajah" ? "jelajah" : ""), ...extra };
-    const r = await fetch(PRO_API + "/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const r = await proFetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Gagal mengirim. Coba lagi sebentar.");
   }
   function fbBind() {
@@ -1576,23 +1591,34 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   }
   function activatePro() {
     P = window.ProExt({ D, rows, st, $, $$, esc, fmt, ratioFmt, juta, slug, READY, JF_LABEL, store, render, persist, PAGE,
-      api: PRO_API, token: () => store.get("cf-tok"), goList, flagRow: true, skbMetode,
+      api: proBase, token: () => store.get("cf-tok"), goList, flagRow: true, skbMetode,
       kuis: { fit, done: kuisDone, top: kuisTop, KT } });
     render();
   }
   function loadPro(tok) {
-    return new Promise((ok, fail) => {
+    const bases = [proBase, ...PRO_BASES.filter(b => b !== proBase)];
+    const tryOne = b => new Promise((ok, fail) => {
       const s = document.createElement("script");
-      s.src = PRO_API + "/pro.js?t=" + encodeURIComponent(tok);
-      s.onload = () => window.ProExt ? (activatePro(), ok()) : fail(new Error("Fitur Pro gagal dimuat. Coba muat ulang halaman."));
-      s.onerror = () => { store.set("cf-tok", null); fail(new Error("Sesi Pro berakhir. Masuk lagi ya.")); };
+      s.src = b + "/pro.js?t=" + encodeURIComponent(tok);
+      s.onload = () => window.ProExt ? (proBase = b, activatePro(), ok()) : fail(new Error("Fitur Pro gagal dimuat. Coba muat ulang halaman."));
+      s.onerror = () => { s.remove(); fail(new Error("net")); };
       document.head.appendChild(s);
     });
+    return (async () => {
+      for (const b of bases) {
+        try { return await tryOne(b); } catch (e) { if (e.message !== "net") throw e; }
+      }
+      // semua alamat gagal: server tidak terjangkau (jaringan memblokir) ATAU token ditolak server (401)
+      const reachable = await proFetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }).then(() => true, () => false);
+      if (reachable) { store.set("cf-tok", null); throw new Error("Sesi Pro berakhir. Masuk lagi ya."); }
+      // jaringan memblokir: JANGAN hapus sesi, supaya begitu pindah jaringan Pro langsung aktif lagi
+      throw new TypeError("Server Formasi Pro tidak terjangkau dari jaringan ini. Coba data seluler atau browser lain.");
+    })();
   }
   function bootPro() {
     if (window.ProExt) { activatePro(); return; }               // versi uji lokal (pro.js disisipkan)
     const tok = store.get("cf-tok");
-    if (tok && PRO_API) loadPro(tok).catch(() => render());
+    if (tok && PRO_API) loadPro(tok).catch(e => { render(); if (e instanceof TypeError) toast(e.message); });
   }
   async function proLogin() {
     const id = ($("#proId").value || "").trim(), msg = $("#proMsg"), btn = $("#proGo");
@@ -1600,7 +1626,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     if (!PRO_API) { msg.textContent = "Formasi Pro belum dibuka. Pantau info di @asn.motion."; return; }
     btn.disabled = true; msg.textContent = "Memeriksa...";
     try {
-      const r = await fetch(PRO_API + "/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
+      const r = await proFetch("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, device: deviceId() }) });
       const j = await r.json().catch(() => ({}));
       if (r.status === 404) throw new Error(PRO_OPEN
         ? "Email/kode ini belum terdaftar. Kalau kamu baru bayar, akses aktif paling lama beberapa jam. Cek juga ejaan email-nya. Lebih lama dari itu? DM @asn.motion."
@@ -2040,6 +2066,22 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   }
 
   setupFlow();
+})();
+</script>
+
+<script>
+// penghitung kunjungan & klik (tanpa cookie, tanpa data pribadi): hanya hitungan per hari di server Formasi Pro
+(function () {
+  var API = "https://formasi-pro.asnmotion.workers.dev";
+  var ig = /Instagram/i.test(navigator.userAgent);
+  function send(k) { try { fetch(API + "/api/hit", { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify({ k: k }) }).catch(function () {}); } catch (e) {} }
+  var v = "web_view" + (ig ? "_ig" : "");
+  try { if (!sessionStorage.getItem("hit-v")) { sessionStorage.setItem("hit-v", "1"); send(v); } } catch (e) { send(v); }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var h = a.href;
+    if (/lynk\.id/i.test(h)) send("web_klik_lynk_" + (h.split("?")[0].replace(/\/$/, "").split("/").pop() || "").slice(0, 20).toLowerCase());
+  }, true);
 })();
 </script>
 
