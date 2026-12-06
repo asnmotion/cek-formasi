@@ -1409,7 +1409,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         dlgSet("Masuk Formasi Pro", `${form}
           ${buy.length ? `<div class="box buy"><span><b>Belum punya akses?</b> Beli di lynk.id, lalu kembali ke sini dan masuk pakai email yang sama.</span>
             <div class="buy-b">${buy.map(([k, l], i) => `<a class="btn ${i ? "ghost" : "primary"}" href="${esc(LYNK[k])}" target="_blank" rel="noopener">${l} →</a>`).join("")}</div></div>` : ""}
-          <p class="hint">Akses aktif paling lama beberapa jam setelah pembayaran. Satu akses bisa dipakai di 2 perangkat.</p>`,
+          <p class="hint">Akses aktif paling lama beberapa jam setelah pembayaran. Satu akses bisa dipakai di 3 perangkat.</p>`,
           `<button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
       } else {
         dlgSet("Formasi Pro segera hadir", `<div class="soon">
@@ -1433,7 +1433,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
             <li>Rencana Daftar-ku (PDF): rangkuman pilihan, dokumen, jadwal, siap dikirim ke orang tua</li>
             <li>Materi SKB lengkap per formasi &amp; label formasi baru</li></ul>
           <div class="box"><span>⏳ Paling berguna kalau kamu <b>belum submit</b> formasi di SSCASN. Pendaftaran tutup <b>21 Des 2026</b>.</span></div>
-          <p class="buy-price"><b>Rp24.000</b> sekali bayar · aktif sampai 30 Apr 2027 · 2 perangkat</p>
+          <p class="buy-price"><b>Rp24.000</b> sekali bayar · aktif sampai 30 Apr 2027 · 3 perangkat</p>
           <div class="buy-b">${buyB}</div>
           <p class="hint">Setelah bayar, kembali ke sini lalu masuk pakai email yang sama.</p></div>`,
         `<button class="linkbtn" type="button" data-login>Sudah beli? Masuk Pro</button><button class="linkbtn" type="button" data-dlg-done="">Tutup</button>`);
