@@ -11,10 +11,20 @@
 <meta name="theme-color" content="#F6A424">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script>
+// penanda paling awal (sebelum CSS/data): untuk mengukur berapa yang keluar sebelum web siap
+(function(){var A="https://formasi-pro.asnmotion.workers.dev";var ig=/Instagram/i.test(navigator.userAgent)?"_ig":"";
+function h(k){try{if(sessionStorage.getItem("h-"+k))return;sessionStorage.setItem("h-"+k,"1")}catch(e){}
+try{fetch(A+"/api/hit",{method:"POST",mode:"no-cors",keepalive:true,body:JSON.stringify({k:k})}).catch(function(){})}catch(e){}}
+window.__hit=h;window.__t0=Date.now();h("web_arrive"+ig);
+addEventListener("pagehide",function(){if(!window.__dataOk)h("web_quit_before_data"+ig)});})();
+</script>
+<link rel="preload" href="data-formasi.json" as="fetch" crossorigin="anonymous">
 <title>Cari Formasi CPNS 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
 /* Layout v3: di HP satu kolom ala aplikasi (cara cari, pencarian, saringan, ringkasan, teaser Pro, lalu daftar kartu).
    Mulai 900px: panel kendali (cari, saring, ringkasan, per instansi, Pro) tersusun 2-3 kolom di atas,
@@ -1153,7 +1163,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   });
   const loadData = location.protocol === "file:" ? loadScript()
     : fetch("data-formasi.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(loadScript);
-  loadData.then(init).catch(err => {
+  loadData.then(d => { window.__dataOk = 1; try { const ms = Date.now() - (window.__t0 || Date.now()); window.__hit && window.__hit("web_data_ok_" + (ms < 3000 ? "lt3s" : ms < 8000 ? "3_8s" : "gt8s")); } catch (e) {} return d; }).then(init).catch(err => {
+    try { window.__hit && window.__hit("web_data_err"); } catch (e) {}
     $("#app").innerHTML = `<div class="empty-state">Data formasi tidak bisa dimuat (${esc(err.message)}). Pastikan file data-formasi.json dan data-formasi.js ada di folder yang sama dengan halaman ini, lalu muat ulang.</div>`;
   });
 
@@ -2095,7 +2106,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   var ig = /Instagram/i.test(navigator.userAgent);
   function send(k) { try { fetch(API + "/api/hit", { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify({ k: k }) }).catch(function () {}); } catch (e) {} }
   var v = "web_view" + (ig ? "_ig" : "");
-  try { if (!sessionStorage.getItem("hit-v")) { sessionStorage.setItem("hit-v", "1"); send(v); } } catch (e) { send(v); }
+  try { if (!sessionStorage.getItem("hit-wv")) { sessionStorage.setItem("hit-wv", "1"); send(v); } } catch (e) { send(v); }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
     var h = a.href;
