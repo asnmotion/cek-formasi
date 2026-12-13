@@ -841,7 +841,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     return `<div class="xsell">${tight ? `<span class="tag">Saingan ketat</span>` : ""}<div class="xt"><div class="cv">SKD<br>Tanpa<br>Drama</div><div><b class="h">${tight ? "Kursinya sedikit, nilai SKD jadi penentu." : "Formasimu sudah ketemu. Langkah berikutnya: lolos SKD."}</b><span class="s">Ebook SKD Tanpa Drama: TWK, TIU, TKP dibongkar dari nol.</span></div></div>
       <a class="bb p1" href="${esc(LYNK.ebook)}" target="_blank" rel="noopener">Lihat ebook · Rp49.000 →</a>${isPro ? "" : (LYNK.paket ? `<a class="bb p2" href="${esc(LYNK.paket)}" target="_blank" rel="noopener">Paket ebook + Pro · ${promo ? "Rp59.000 (promo)" : "Rp69.000"} →</a>` : "")}</div>`; }
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
-  const PRO_API_ALT = "";  // alamat cadangan lewat domain sendiri (diisi deploy.py kalau custom_domain dipasang); dicoba lebih dulu
+  const PRO_API_ALT = "https://api.asnmotion.my.id";  // alamat cadangan lewat domain sendiri (diisi deploy.py kalau custom_domain dipasang); dicoba lebih dulu
   // Coba semua alamat server Pro berurutan (domain sendiri dulu, lalu *.workers.dev). Yang berhasil diingat untuk panggilan berikutnya.
   const PRO_BASES = [PRO_API_ALT, PRO_API].filter(Boolean);
   let proBase = PRO_BASES[0] || "";
