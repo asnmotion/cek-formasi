@@ -226,6 +226,7 @@ select.inp { padding: 8px 12px; max-width: 100%; }
 .b { font-size: 12.5px; font-weight: 600; line-height: 1.35; padding: 3px 9px; border-radius: 999px; background: var(--dune); color: var(--ink-2); }
 .b.pppk { background: var(--info-soft); color: var(--info); }
 .b.warn { background: var(--warn-soft); color: var(--warn); }
+.b.k4 { background: #fbe0da; color: #9c2f1c; } .b.k3 { background: #ffe7bd; color: #8a5300; } .b.k2 { background: var(--sand); color: var(--ink-2); } .b.k1 { background: #dcf1e4; color: #1f6b41; }
 .b.ok { background: var(--ok-soft); color: var(--ok); }
 .b.gold { background: var(--gold-soft); color: var(--ink); }
 .b.radar { background: var(--info-soft); color: var(--info); }
@@ -758,6 +759,30 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     SI: "SISTEM INFORMASI", IAT: "ILMU AL QURAN TAFSIR", IQT: "ILMU AL QURAN TAFSIR", PMI: "PENGEMBANGAN MASYARAKAT ISLAM", MD: "MANAJEMEN DAKWAH", ES: "EKONOMI SYARIAH", PS: "PERBANKAN SYARIAH",
     AN: "ADMINISTRASI NEGARA", AP: "ADMINISTRASI PUBLIK", IP: "ILMU PEMERINTAHAN", PPKN: "PENDIDIKAN PANCASILA KEWARGANEGARAAN", PJOK: "PENDIDIKAN JASMANI", SPI: "SEJARAH PERADABAN ISLAM",
     AFI: "AQIDAH FILSAFAT ISLAM", TEP: "TEKNOLOGI PENDIDIKAN", BK: "BIMBINGAN KONSELING" };
+  // ---------- keketatan instansi: rekap BKN (pelamar & sudah submit per INSTANSI, bukan per formasi) ----------
+  // Perbarui KETAT setiap BKN merilis rekap baru (unggahan @bkngoidofficial). Kursi dihitung dari formasi CPNS di data kita.
+  const KETAT = { asof: "13 Des 2026, 15.00 WIB", d: {"Kementerian Kehutanan":[215375,111608],"Kementerian Imigrasi dan Pemasyarakatan":[179581,92064],"Kementerian Hukum":[129663,72764],"Badan Pusat Statistik":[106565,54127],"Kementerian Hak Asasi Manusia":[101995,57230],"Kementerian Pertanian":[75333,38484],"Kementerian Pendidikan Dasar dan Menengah":[59861,22093],"Badan Pengawasan Keuangan dan Pembangunan":[57579,30471],"Mahkamah Agung RI":[57307,16543],"Badan Gizi Nasional":[51035,21660],"Kementerian Koperasi":[44477,24135],"Badan Pemeriksa Keuangan":[38784,17120],"Kementerian Kelautan dan Perikanan":[37860,19545],"Kementerian Pendidikan Tinggi, Sains, dan Teknologi":[37007,13816],"Kementerian Kesehatan":[32694,15388],"Kementerian Keuangan":[29906,15104],"Kementerian Agama":[23709,12799],"Badan Siber dan Sandi Negara":[20374,3859],"Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional":[14904,6316],"Kepolisian Negara":[13710,4934],"Kejaksaan Republik Indonesia":[6573,1902],"Badan Intelijen Negara":[5262,971],"Kementerian Luar Negeri":[4993,1613]} };
+  let KURSI_I = null;
+  const dec1 = x => x < 10 ? x.toLocaleString("id-ID", { maximumFractionDigits: 1 }) : fmt(Math.round(x));
+  function instK(r) {
+    if (!KETAT || !r || r.peng !== "CPNS") return null;
+    const v = KETAT.d[D.inst[r.inst]]; if (!v) return null;
+    if (!KURSI_I) { KURSI_I = {}; rows.forEach(x => { if (x.peng === "CPNS") KURSI_I[x.inst] = (KURSI_I[x.inst] || 0) + x.q; }); }
+    const k = KURSI_I[r.inst] || 0; if (!k) return null;
+    const sub = v[1] / k, pel = v[0] / k;
+    const c = sub >= 10 ? ["Sangat ketat", "k4"] : sub >= 3 ? ["Ketat", "k3"] : sub >= 1 ? ["Sedang", "k2"] : ["Longgar", "k1"];
+    const lvl = Math.max(0, Math.min(1, (Math.log10(Math.max(sub, 0.01)) + 0.52) / 2.12));
+    return { sub, pel, k, cat: c[0], cls: c[1], lvl };
+  }
+  window.instK = instK;
+  const instBadge = r => { const x = instK(r); return x ? `<span class="b ${x.cls}" title="Pelamar yang sudah submit per kursi di instansi ini (BKN ${KETAT.asof})">Instansi ${x.cat.toLowerCase()} · ±${dec1(x.sub)}/kursi</span>` : ""; };
+  function instBox(r) {
+    const x = instK(r); if (!x) return "";
+    const combo = r.ratio == null ? "" : r.ratio >= 1 && x.sub < 3 ? `<p class="box"><span>✅ Rasio formasinya longgar dan instansinya tidak terlalu ramai, jadi peluangnya relatif lebih terbuka.</span></p>`
+      : r.ratio < 0.5 && x.sub >= 10 ? `<p class="box"><span>⚠️ Rasio formasinya sempit dan instansinya sangat ramai, jadi persaingannya berat.</span></p>` : "";
+    return `<div class="wide"><h4>Keketatan instansi</h4><p><span class="b ${x.cls}">${x.cat}</span> ${esc(D.inst[r.inst])}: sekitar <b class="num">${dec1(x.pel)}</b> pelamar, <b class="num">${dec1(x.sub)}</b> di antaranya sudah submit, untuk setiap kursi CPNS (${fmt(x.k)} kursi).</p>${combo}
+      <p class="hint">Data sementara BKN per ${KETAT.asof}, dihitung per instansi, bukan per formasi. Pendaftaran masih berjalan, jadi angkanya akan naik. Yang paling bisa dipegang adalah perbandingan antarinstansi.</p></div>`;
+  }
   const JF_LABEL = { "UMUM": "Umum", "PUTRA/PUTRI PAPUA": "Putra/Putri Papua", "PENYANDANG DISABILITAS": "Disabilitas", "LULUSAN TERBAIK": "Lulusan Terbaik" };
   // Nilai ambang batas SKD 2026 (KepmenPANRB 674/2026), hanya untuk CPNS
   const PG = {
@@ -1818,7 +1843,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   function item(r, k) {
     const open = st.open.has(r.id), struck = r.why.length > 0;
     const ps = prodiMineFirst(r), MAXC = 3;
-    const badges = tagBadges(r) + (r.peng !== "CPNS" ? `<span class="b pppk">${esc(r.peng)}</span>` : "") + skbmBadge(r) + syBadges(r)
+    const badges = tagBadges(r) + (r.peng !== "CPNS" ? `<span class="b pppk">${esc(r.peng)}</span>` : "") + skbmBadge(r) + instBadge(r) + syBadges(r)
       + (r.openAll ? `<span class="b">Terbuka semua jurusan</span>` : "");
     return `<article class="item g-${instInfo(r.inst).g}${open ? " open" : ""}${struck ? " struck" : ""}${k >= 0 && k < 3 ? " top" : ""}${isFresh(r) ? " is-new" : ""}">
       <button type="button" data-open="${r.id}" aria-expanded="${open}">
@@ -1858,7 +1883,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         <td class="c-rasio">${ratioHtml(r)}</td>
         <td class="c-lok">${esc(lp.join(" › "))}${provOn ? `<br><span class="provt">${esc(provLabel(r))}</span>` : ""}</td>
         <td class="c-gaji">${gajiTxt(r) ? `<span class="num">${gajiTxt(r)}</span>` : `<span class="hint">tidak tertulis</span>`}</td>
-        <td class="c-sy"><span class="badges">${syBadges(r)}</span><span class="note2">${ex ? `${fmt(ex)} syarat tambahan` : "Tanpa syarat tambahan"}</span></td>
+        <td class="c-sy"><span class="badges">${instBadge(r)}${syBadges(r)}</span><span class="note2">${ex ? `${fmt(ex)} syarat tambahan` : "Tanpa syarat tambahan"}</span></td>
         <td class="c-skb">${skbmCell(r)}</td>
       </tr>${open ? `<tr class="drow g-${g}"><td colspan="9">${detail(r)}</td></tr>` : ""}`;
   }
@@ -2016,6 +2041,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
             <span>Pastikan rinciannya di pengumuman resmi instansi sebelum menjadikannya alasan utama memilih formasi.</span></div>`
           : `<p class="hint">Tidak tertulis di SSCASN.</p>`}</div>
 
+      ${instBox(r)}
       <div class="wide"><h4>${r.n ? `${r.n} prodi yang boleh daftar` : "Prodi yang boleh daftar"}</h4>${r.n ? `<div class="prodi">${prodiMineFirst(r).map(p => `<span class="${isMine(r, p) ? "me" : ""}">${esc(D.prodi[p])}</span>`).join("")}</div>` : `<p class="hint">Tidak tertulis di data SSCASN. Cek langsung di SSCASN.</p>`}</div>
 
       <div class="wide"><h4>Persyaratan tambahan formasi ini</h4>${wajib.length || opsi.length || r.str ? `<ol class="syarat">
