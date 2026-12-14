@@ -625,8 +625,9 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
 .fprod a{font-weight:700;color:var(--ink);text-decoration:none;display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0}
 </style>
 
+<style>.rail{top:calc(58px + env(safe-area-inset-top,0px))}.step,#listTop{scroll-margin-top:136px}@media (min-width:1100px){.rail{top:82px}.step,#listTop{scroll-margin-top:82px}}</style>
 <style>
-.asnbar{background:var(--ab-bg,#FDF6EB);border-bottom:2px solid var(--ab-line,#DEC69E);padding-top:env(safe-area-inset-top,0px);font-family:"Poppins","Segoe UI",system-ui,sans-serif}
+.asnbar{position:sticky;top:0;z-index:40;background:var(--ab-bg,#FDF6EB);border-bottom:2px solid var(--ab-line,#DEC69E);padding-top:env(safe-area-inset-top,0px);font-family:"Poppins","Segoe UI",system-ui,sans-serif}
 .asnbar-in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:6px;min-height:56px}
 .ab-brand{display:flex;align-items:center;gap:7px;text-decoration:none;font-weight:800;font-size:15px;color:var(--ab-ink,#3A2A1C);margin-right:auto;flex:none}
 .ab-brand img{width:30px;height:30px;border-radius:9px;display:block}
