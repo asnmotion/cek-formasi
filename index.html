@@ -468,6 +468,12 @@ footer p { margin: 0; }
 .s1x .news { font-size: 14px; }
 
 /* Kartu umum (kuis, kesiapan, rencana, simpan link) */
+.rteas { border: 2px dashed #f6a424; }
+.rt-q { list-style: none; margin: 10px 0 12px; padding: 0; display: grid; gap: 6px; }
+.rt-q li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--sand); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.rt-q li span { filter: blur(2.5px); user-select: none; }
+.rt-q li:first-child span { filter: none; }
+.rt-q li i { font-style: normal; font-size: 13px; opacity: .8; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); min-width: 0; }
 .card p { margin: 0; }
 .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -1429,7 +1435,8 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     // v4 alur langkah. Langkah 1: kolom cari ada di HTML; di bawahnya contoh jurusan / konfirmasi / mode jelajah + kabar data terbaru.
     $("#s1x").innerHTML = heroExtra(jel, ok.length, ok.filter(r => r.peng === "CPNS").length) + newsBox(newHere);
     // Langkah 2: kartu Kuis gaya kerja (+ Cek kesiapanku untuk Pro). Isinya dibuka di pop-up.
-    $("#s2x").innerHTML = `<div class="s2-grid${P ? " two" : ""}">${kuisCard(ok)}${P ? readyCard(answered, questions.length + 1, struck.length) : ""}</div>`;
+    const teaseReady = !P && !jel && proWindow();
+    $("#s2x").innerHTML = `<div class="s2-grid${P || teaseReady ? " two" : ""}">${kuisCard(ok)}${P ? readyCard(answered, questions.length + 1, struck.length) : teaseReady ? readyTeaser(ok, questions) : ""}</div>`;
     // Langkah 4 dibuat lebih dulu sebagai teks: watchBox Pro menyiapkan tanda "baru untukmu" yang dipakai daftar di Langkah 3.
     const s4 = P
       ? `${P.compareBox()}${!jel && !st.saved.length ? planCard() : ""}${!jel && P.watchBox ? P.watchBox(all) : ""}${proOutBox()}`
@@ -1595,6 +1602,19 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     return `<div class="picked"><p>✓ Ada <b class="num">${fmt(n)} formasi</b> untuk <b>${esc(D.prodi[st.prodi])}</b>${n ? "" : " dengan saringanmu sekarang"}${n && nC < n ? ` <span class="num" style="color:var(--ink-2)">(${fmt(nC)} CPNS · ${fmt(n - nC)} PPPK)</span>` : ""}.</p>
       ${(() => { const v = (D.grp[D.prodiK[st.prodi]] || []).filter(i => i !== st.prodi && prodiCount[i]); return v.length ? `<p class="hint">Ada nama prodi yang mirip: ${v.map(i => `<button type="button" class="chip" data-pick="${i}">${esc(D.prodi[i])}</button>`).join(" ")}<br>Formasi dicocokkan dengan nama prodi <b>persis seperti di ijazahmu</b>. Cek keduanya, lalu pilih yang sama persis.</p>` : ""; })()}
       <div class="krow"><button class="btn primary" type="button" data-go="s3">Lihat formasimu</button>${kuisDone() ? "" : `<button class="btn ghost" type="button" data-go="s2">Kenali dirimu dulu</button>`}</div></div>${allNote}${alt}`;
+  }
+  // Langkah 2 (belum Pro): teaser Cek kesiapanku, terkunci, dengan angka dari jurusan yang sedang dibuka
+  function readyTeaser(ok, questions) {
+    const syr = ok.filter(r => r.need.length || (r.umax != null && r.umax < 35));
+    const cnt = {}; ok.forEach(r => r.need.forEach(k => cnt[k] = (cnt[k] || 0) + 1));
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3).map(k => /^[A-Z]{3}/.test(NEED_LABEL[k]) ? NEED_LABEL[k] : NEED_LABEL[k].toLowerCase());
+    const qs = ["Usiamu sekarang", ...questions.map(c => c.q)].slice(0, 4);
+    return `<section class="card rteas" aria-labelledby="rtT">
+      <div class="card-head"><span class="pro-badge">PRO</span><h3 id="rtT">Cek kesiapanku</h3><span class="tag">🔒 terkunci</span></div>
+      <p>${syr.length ? `<b class="num">${fmt(syr.length)}</b> dari ${fmt(ok.length)} formasi untuk jurusanmu punya syarat tambahan${top.length ? ` (${esc(top.join(", "))}${syr.length ? ", batas usia" : ""})` : " (batas usia)"}.` : "Formasi untuk jurusanmu bisa punya syarat tambahan."} Jawab beberapa pertanyaan, yang belum bisa kamu lamar <b>dicoret otomatis</b> beserta alasannya.</p>
+      <ul class="rt-q" aria-hidden="true">${qs.map(q => `<li><span>${esc(q)}</span><i>🔒</i></li>`).join("")}</ul>
+      <div class="krow"><button class="btn primary" type="button" data-buy="kesiapan">Buka cek kesiapan · Formasi Pro</button></div>
+      <p class="hint" style="margin:6px 0 0">Sekalian dapat 3 rekomendasi formasi (Incaran, Seimbang, Aman). Dijual sampai 21 Des.</p></section>`;
   }
   // Langkah 2 (Pro): ringkasan Cek kesiapanku; isinya (readyPanel dari pro.js, tidak diubah) dibuka di pop-up
   function readyCard(answered, total, struckN) {
