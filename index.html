@@ -767,7 +767,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     AFI: "AQIDAH FILSAFAT ISLAM", TEP: "TEKNOLOGI PENDIDIKAN", BK: "BIMBINGAN KONSELING" };
   // ---------- keketatan instansi: rekap BKN (pelamar & sudah submit per INSTANSI, bukan per formasi) ----------
   // Perbarui KETAT setiap BKN merilis rekap baru (unggahan @bkngoidofficial). Kursi dihitung dari formasi CPNS di data kita.
-  const KETAT = { asof: "17 Des 2026, 08.00 WIB", d: {"Kementerian Kehutanan":[306991,180039],"Kementerian Imigrasi dan Pemasyarakatan":[259588,151922],"Kementerian Hukum":[182335,114332],"Badan Pusat Statistik":[174023,105358],"Kementerian Hak Asasi Manusia":[135432,83930],"Kementerian Pertanian":[115583,68979],"Kementerian Pendidikan Dasar dan Menengah":[91762,44622],"Badan Pengawasan Keuangan dan Pembangunan":[81315,48897],"Mahkamah Agung RI":[78826,32145],"Kementerian Pendidikan Tinggi, Sains, dan Teknologi":[78294,40852],"Badan Gizi Nasional":[77209,39976],"Kementerian Koperasi":[60536,36636],"Kementerian Kelautan dan Perikanan":[57396,34260],"Badan Pemeriksa Keuangan":[50203,26405],"Kementerian Kesehatan":[49290,28023],"Kementerian Keuangan":[44535,26137],"Kementerian Agama":[34670,22020],"Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional":[24424,13421],"Badan Siber dan Sandi Negara":[22424,5439],"Kepolisian Negara":[17778,8020],"Kejaksaan Republik Indonesia":[10361,4491],"Kementerian Luar Negeri":[7852,3322],"Badan Intelijen Negara":[6711,1782]} };
+  const KETAT = { asof: "20 Des 2026, 12.30 WIB", d: {"Kementerian Kehutanan":[455373,330405],"Kementerian Imigrasi dan Pemasyarakatan":[378130,274343],"Badan Pusat Statistik":[268604,209796],"Kementerian Hukum":[264528,201035],"Kementerian Hak Asasi Manusia":[188281,138889],"Kementerian Pertanian":[174791,132204],"Kementerian Pendidikan Dasar dan Menengah":[136015,93067],"Kementerian Pendidikan Tinggi, Sains, dan Teknologi":[132566,100758],"Badan Pengawasan Keuangan dan Pembangunan":[118819,88701],"Badan Gizi Nasional":[118317,81846],"Mahkamah Agung RI":[103131,65612],"Kementerian Kelautan dan Perikanan":[88276,67402],"Kementerian Koperasi":[87918,64862],"Kementerian Kesehatan":[71489,53496],"Badan Pemeriksa Keuangan":[67984,46383],"Kementerian Keuangan":[66842,49301],"Kementerian Agama":[48461,39710],"Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional":[36813,27913],"Badan Siber dan Sandi Negara":[25083,8943],"Kepolisian Negara":[22418,13880],"Kejaksaan Republik Indonesia":[14332,10102],"Kementerian Luar Negeri":[11569,7496],"Badan Intelijen Negara":[8525,3398]} };
   let KURSI_I = null;
   const dec1 = x => x < 10 ? x.toLocaleString("id-ID", { maximumFractionDigits: 1 }) : fmt(Math.round(x));
   function instK(r) {
@@ -886,12 +886,12 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
   const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp", paket: "https://lynk.id/asnmotion/eem9060ppoy2", ebook: "https://lynk.id/asnmotion/qkm74wx2w51j" };
   const LANDING = "https://asnmotion.my.id";
-  // Sampai pendaftaran tutup (21 Des 23.59 WIB), pengguna gratis diarahkan ke Formasi Pro dulu; setelah itu ke ebook SKD.
-  const DAFTAR_TUTUP = Date.parse("2026-12-21T23:59:59+07:00");
+  // Sampai pendaftaran tutup (diperpanjang ke 27 Des 23.59 WIB), pengguna gratis diarahkan ke Formasi Pro dulu; setelah itu ke ebook SKD.
+  const DAFTAR_TUTUP = Date.parse("2026-12-27T23:59:59+07:00");
   const proWindow = () => PRO_OPEN && !!LYNK.pro && Date.now() <= DAFTAR_TUTUP;
   function tutupLabel(){ const d = Math.ceil((DAFTAR_TUTUP - Date.now()) / 864e5); return d <= 1 ? "Pendaftaran tutup hari ini" : `Pendaftaran tutup H-${d - 1}`; }
   function proNudge(n){
-    return `<div class="pnudge"><span class="pn-d">⏳ ${tutupLabel()} · 21 Des</span>
+    return `<div class="pnudge"><span class="pn-d">⏳ ${tutupLabel()} · 27 Des</span>
       <b class="pn-h">Dari ${fmt(n)} formasi ini, mana yang benar-benar bisa kamu lamar?</b>
       <span class="pn-s">Formasi Pro mencoret otomatis yang terganjal usia, TOEFL, tinggi badan, STR, atau syarat lain, lalu memberi 3 rekomendasi: Incaran, Seimbang, Aman.</span>
       <button class="btn primary" type="button" data-buy="list">Lihat Formasi Pro · Rp24.000</button></div>`; }
@@ -1556,7 +1556,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
             <li>Bandingkan 3 formasi berdampingan: lokasi, kuota, rasio, penghasilan, syarat</li>
             <li>Rencana Daftar-ku (PDF): rangkuman pilihan, dokumen, jadwal, siap dikirim ke orang tua</li>
             <li>Materi SKB lengkap per formasi &amp; label formasi baru</li></ul>
-          <div class="box"><span>⏳ Paling berguna kalau kamu <b>belum submit</b> formasi di SSCASN. Pendaftaran tutup <b>21 Des 2026</b>.</span></div>
+          <div class="box"><span>⏳ Paling berguna kalau kamu <b>belum submit</b> formasi di SSCASN. Pendaftaran diperpanjang sampai <b>27 Des 2026</b>.</span></div>
           <p class="buy-price"><b>Rp24.000</b> sekali bayar · aktif sampai 30 Apr 2027 · 3 perangkat</p>
           <div class="buy-b">${buyB}</div>
           <p class="hint">Setelah bayar, kembali ke sini lalu masuk pakai email yang sama.</p></div>`,
@@ -1614,7 +1614,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
       <p>${syr.length ? `<b class="num">${fmt(syr.length)}</b> dari ${fmt(ok.length)} formasi untuk jurusanmu punya syarat tambahan${top.length ? ` (${esc(top.join(", "))}${syr.length ? ", batas usia" : ""})` : " (batas usia)"}.` : "Formasi untuk jurusanmu bisa punya syarat tambahan."} Jawab beberapa pertanyaan, yang belum bisa kamu lamar <b>dicoret otomatis</b> beserta alasannya.</p>
       <ul class="rt-q" aria-hidden="true">${qs.map(q => `<li><span>${esc(q)}</span><i>🔒</i></li>`).join("")}</ul>
       <div class="krow"><button class="btn primary" type="button" data-buy="kesiapan">Buka cek kesiapan · Formasi Pro</button></div>
-      <p class="hint" style="margin:6px 0 0">Sekalian dapat 3 rekomendasi formasi (Incaran, Seimbang, Aman). Dijual sampai 21 Des.</p></section>`;
+      <p class="hint" style="margin:6px 0 0">Sekalian dapat 3 rekomendasi formasi (Incaran, Seimbang, Aman). Dijual sampai 27 Des.</p></section>`;
   }
   // Langkah 2 (Pro): ringkasan Cek kesiapanku; isinya (readyPanel dari pro.js, tidak diubah) dibuka di pop-up
   function readyCard(answered, total, struckN) {
