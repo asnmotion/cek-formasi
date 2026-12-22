@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Cari semua formasi CPNS 2026 sesuai jurusanmu: kuota, syarat, gaji, dan peringkat rasio kursi per prodi. Data dari SSCASN. Bukan situs resmi BKN.">
 <meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="asn.motion">
+<meta property="og:title" content="Cari Formasi CPNS 2026 sesuai jurusanmu · gratis">
+<meta property="og:description" content="Ketik jurusan di ijazahmu, semua formasi CPNS 2026 yang menerima jurusanmu langsung muncul: kuota, syarat, gaji, rasio per prodi. Tanpa login.">
+<meta property="og:url" content="https://asnmotion.my.id/cek-formasi/">
+<meta property="og:image" content="https://asnmotion.my.id/img/og-formasi.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://asnmotion.my.id/cek-formasi/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1529,7 +1539,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
         <div class="frow"><input class="inp lok" id="proId" type="text" autocomplete="email" inputmode="email" placeholder="contoh: nama@gmail.com"><button class="btn primary" id="proGo" type="button">Masuk</button></div>
         <p class="hint" id="proMsg" aria-live="polite"></p></div>`;
       if (PRO_OPEN) {
-        const buy = [["pro", "Dapatkan Formasi Pro"], ["paket", "Paket Lengkap: ebook + Pro"]].filter(([k]) => LYNK[k]);
+        const buy = proWindow() ? [["pro", "Dapatkan Formasi Pro"], ["paket", "Paket Lengkap: ebook + Pro"]].filter(([k]) => LYNK[k]) : [];
         dlgSet("Masuk Formasi Pro", `${form}
           ${buy.length ? `<div class="box buy"><span><b>Belum punya akses?</b> Beli di lynk.id, lalu kembali ke sini dan masuk pakai email yang sama.</span>
             <div class="buy-b">${buy.map(([k, l], i) => `<a class="btn ${i ? "ghost" : "primary"}" href="${esc(LYNK[k])}" target="_blank" rel="noopener">${l} →</a>`).join("")}</div></div>` : ""}
@@ -1798,15 +1808,15 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     // Ringkas: daftar fitur dilipat (di HP tertutup, di layar lebar terbuka) supaya tidak menutupi hasil utama.
     const featOpen = st.proOpen ?? isWide();
     return `<section class="pro" aria-label="Formasi Pro">
-      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${PRO_OPEN ? "Rp24.000 · aktif s.d. Apr 2027" : "Segera hadir"}</span></div>
-      <p class="pro-lead"><b>Bingung dan ragu mau daftar formasi yang mana?</b> Formasi Pro menyaring, membandingkan, dan merangkum pilihanmu, jadi gampang dipertimbangkan sendiri maupun dibahas bareng orang tua atau orang terdekat.</p>
+      <div class="pro-head"><span class="pro-badge">PRO</span><h2>Formasi Pro</h2><span class="tag">${proWindow() ? "Rp24.000 · aktif s.d. Apr 2027" : PRO_OPEN ? "Khusus pembeli" : "Segera hadir"}</span></div>
+      ${proWindow() || !PRO_OPEN ? `<p class="pro-lead"><b>Bingung dan ragu mau daftar formasi yang mana?</b> Formasi Pro menyaring, membandingkan, dan merangkum pilihanmu, jadi gampang dipertimbangkan sendiri maupun dibahas bareng orang tua atau orang terdekat.</p>` : `<p class="pro-lead"><b>Pendaftaran sudah tutup.</b> Sudah beli Formasi Pro? Masuk untuk membuka checklist materi SKB dan Rencana Daftar-ku (aktif s.d. 30 Apr 2027). Untuk persiapan SKD, lihat <a href="${LANDING}/#pilih">Bundle SKD Tanpa Drama</a>.</p>`}
       <details class="pro-feat" id="pPro" ${featOpen ? "open" : ""}><summary><span class="tg">${featOpen ? "Sembunyikan" : "Lihat"} ${f.length} fitur Pro</span></summary>
       <ul>${f.map(([a, b]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span><b>${a}</b>${b}</span></li>`).join("")}</ul></details>
       <div class="pro-login">
-        ${PRO_OPEN && LYNK.pro ? `<button class="btn primary" type="button" data-buy="teaser">Lihat &amp; dapatkan Formasi Pro</button>
+        ${proWindow() ? `<button class="btn primary" type="button" data-buy="teaser">Lihat &amp; dapatkan Formasi Pro</button>
         <button class="linkbtn" type="button" id="proOpen">Sudah beli? Masuk Pro</button>`
           : `<button class="btn primary" type="button" id="proOpen">Masuk Pro</button>`}
-        ${PRO_OPEN && LYNK.pro ? ""
+        ${proWindow() ? ""
           : `<p class="hint">${PRO_OPEN ? "Masuk pakai email yang kamu pakai saat membeli, atau kode akses." : "Segera hadir. Komen PRO di postingan terbaru @asn.motion supaya kamu masuk daftar tunggu."}</p>`}</div>
     </section>`;
   }
@@ -2005,7 +2015,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     serumpun: j => `Jabatan ini tidak ada di daftar ${SKB_T.y}. Acuan terdekat: <b>${esc(j)}</b>. Isinya bisa berbeda dari materi yang nanti diujikan.`,
   };
   const skbSrc = () => `<p class="hint src">Acuan: lampiran Surat Menteri PANRB No. B/5457/M.SM.01.00/2024 (materi pokok SKB CAT CPNS ${SKB_T.y}). Materi SKB CPNS 2026 belum terbit. Akan diperbarui begitu rilis.</p>`;
-  const lockEl = t => PRO_OPEN && LYNK.pro && !P ? `<button type="button" class="lock lockb" data-buy="lock">${lockIc}<span>${t}</span><u>Buka dengan Pro</u></button>` : `<p class="lock">${lockIc}<span>${t}</span></p>`;
+  const lockEl = t => proWindow() && !P ? `<button type="button" class="lock lockb" data-buy="lock">${lockIc}<span>${t}</span><u>Buka dengan Pro</u></button>` : `<p class="lock">${lockIc}<span>${t}</span></p>`;
   const lockIc = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
   function skbSection(r) {
     if (!SKB_T) return "";
@@ -2184,6 +2194,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     $("#proOpen") && ($("#proOpen").onclick = () => openDlg("pro"));
     $$("[data-buy]").forEach(b => b.onclick = () => openDlg("buy"));
     $$("[data-login]").forEach(b => b.onclick = () => openDlg("pro"));
+    if (PRO_OPEN && !proWindow() && !P) { const hb = document.querySelector(".ab-cta[data-buy=header]"); if (hb) { const a = document.createElement("a"); a.className = "ab-cta"; a.href = LANDING + "/#pilih"; a.textContent = "Bekal SKD"; hb.replaceWith(a); } }
     fbBind();
     $("#proGo") && ($("#proGo").onclick = proLogin);
     $("#proId") && ($("#proId").onkeydown = e => { if (e.key === "Enter") proLogin(); });
