@@ -724,7 +724,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   </section>
 
   <footer>
-    <div class="fprod"><b>Produk @asn.motion</b><a href="https://lynk.id/asnmotion/qkm74wx2w51j" target="_blank" rel="noopener">📘 Ebook SKD Tanpa Drama <span>Rp49.000 →</span></a><a href="https://lynk.id/asnmotion/eem9060ppoy2" target="_blank" rel="noopener">🎁 Paket ebook + Pro + bonus <span>→</span></a><a href="https://asnmotion.my.id" target="_blank" rel="noopener" style="border:0">Lihat semua produk <span>→</span></a></div>
+    <div class="fprod"><b>Produk @asn.motion</b><a href="https://lynk.id/asnmotion/qkm74wx2w51j" target="_blank" rel="noopener">📘 Ebook SKD Tanpa Drama <span>Rp49.000 →</span></a><a href="https://lynk.id/asnmotion/27ey11exnnvv" target="_blank" rel="noopener">🎁 Bundle ebook + planner + wallpaper <span>Rp59.000 →</span></a><a href="https://asnmotion.my.id" target="_blank" rel="noopener" style="border:0">Lihat semua produk <span>→</span></a></div>
     <p><b>Bukan situs resmi BKN.</b> Data disalin dari <a class="ext" href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noopener">sscasn.bkn.go.id/daftar-formasi</a> pada waktu yang tertulis di atas. Formasi instansi lain masih menyusul, jadi selalu cek lagi di SSCASN sebelum mendaftar.</p>
     <p><b>Rasio kursi per prodi</b> = kuota ÷ jumlah prodi yang boleh daftar. Ini rumus bantu buatan @asn.motion, bukan aturan resmi dan bukan jaminan lolos. Jumlah pelamar asli tidak ada di data.</p>
     <p>Nilai ambang batas SKD dan aturan peserta SKB: KepmenPANRB No. 674 Tahun 2026.</p>
@@ -884,7 +884,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
   // Peluncuran: Pro & tombol beli otomatis aktif mulai Sabtu 5 Des 2026 00.00 WIB.
   const PRO_OPEN = Date.now() >= Date.parse("2026-12-05T00:00:00+07:00");
   // Link produk di lynk.id. Tombol beli hanya tampil kalau PRO_OPEN = true DAN link-nya diisi.
-  const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp", paket: "https://lynk.id/asnmotion/eem9060ppoy2", ebook: "https://lynk.id/asnmotion/qkm74wx2w51j" };
+  const LYNK = { pro: "https://lynk.id/asnmotion/xvjp90l2p7lp", paket: "https://lynk.id/asnmotion/eem9060ppoy2", bundle: "https://lynk.id/asnmotion/27ey11exnnvv", ebook: "https://lynk.id/asnmotion/qkm74wx2w51j" };
   const LANDING = "https://asnmotion.my.id";
   // Sampai pendaftaran tutup (diperpanjang ke 27 Des 23.59 WIB), pengguna gratis diarahkan ke Formasi Pro dulu; setelah itu ke ebook SKD.
   const DAFTAR_TUTUP = Date.parse("2026-12-27T23:59:59+07:00");
@@ -899,7 +899,7 @@ dialog.dlg::backdrop { background: rgb(58 42 28 / .5); }
     if (!P && proWindow()) return `<div class="xsell"><span class="tag">⏳ ${tutupLabel()}</span><div class="xt"><div class="cv">PRO</div><div><b class="h">Sebelum submit: yakin formasi ini bisa kamu lamar?</b><span class="s">Formasi Pro mengecek syarat usia, TOEFL, STR, dan lainnya secara otomatis, lalu memberi 3 rekomendasi formasi untuk jurusanmu.</span></div></div>
       <button class="bb p1" type="button" data-buy="detail">Cek dengan Formasi Pro · Rp24.000 →</button><a class="bb p2" href="${esc(LYNK.ebook)}" target="_blank" rel="noopener">Sudah yakin? Siapkan SKD: ebook · Rp49.000 →</a></div>`; const tight = r.ratio != null && r.ratio < 1; const isPro = !!P; const promo = Date.now() <= Date.parse("2026-12-07T23:59:59+07:00");
     return `<div class="xsell">${tight ? `<span class="tag">Saingan ketat</span>` : ""}<div class="xt"><div class="cv">SKD<br>Tanpa<br>Drama</div><div><b class="h">${tight ? "Kursinya sedikit, nilai SKD jadi penentu." : "Formasimu sudah ketemu. Langkah berikutnya: lolos SKD."}</b><span class="s">Ebook SKD Tanpa Drama: TWK, TIU, TKP dibongkar dari nol.</span></div></div>
-      <a class="bb p1" href="${esc(LYNK.ebook)}" target="_blank" rel="noopener">Lihat ebook · Rp49.000 →</a>${isPro ? "" : (LYNK.paket ? `<a class="bb p2" href="${esc(LYNK.paket)}" target="_blank" rel="noopener">Paket ebook + Pro · ${promo ? "Rp59.000 (promo)" : "Rp69.000"} →</a>` : "")}</div>`; }
+      <a class="bb p1" href="${esc(LYNK.ebook)}" target="_blank" rel="noopener">Lihat ebook · Rp49.000 →</a>${LYNK.bundle ? `<a class="bb p2" href="${esc(LYNK.bundle)}" target="_blank" rel="noopener">Bundle ebook + planner + wallpaper · Rp59.000 →</a>` : ""}</div>`; }
   const PRO_API = "https://formasi-pro.asnmotion.workers.dev";  // diisi otomatis oleh deploy (alamat server Formasi Pro)
   const PRO_API_ALT = "https://api.asnmotion.my.id";  // alamat cadangan lewat domain sendiri (diisi deploy.py kalau custom_domain dipasang); dicoba lebih dulu
   // Coba semua alamat server Pro berurutan (domain sendiri dulu, lalu *.workers.dev). Yang berhasil diingat untuk panggilan berikutnya.
